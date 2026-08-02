@@ -1439,6 +1439,308 @@ const noiseTiles=[];
   }
 })();
 
+/* ============================================================================
+   FACE PLATES — anatomy by VALUE, not by outline.
+   The old entities were an ellipse plus two circles plus an arc, i.e. a smiley.
+   A 256x320 grayscale plate is baked once per entity: brow ridge throwing a hard
+   shadow into the orbital sockets, eyeballs as spheres, lit nasal dorsum casting
+   onto the philtrum, malar shelf, buccal hollow, mandible, submental shadow.
+   Per frame it is ONE drawImage. Because it is all value and no line work, it
+   survives the 0.52x downscale that eats hairlines.
+   ========================================================================= */
+const HW=256, HH=320;
+
+const MOTTLE=(function(){                 // 5-octave value noise (NOT noiseTiles)
+  const S=192, c=document.createElement("canvas"); c.width=S; c.height=S;
+  const x=c.getContext("2d"); x.imageSmoothingEnabled=true;   // the upscale IS the blur
+  x.fillStyle="#808080"; x.fillRect(0,0,S,S);
+  for(const oct of [[5,0.50],[11,0.34],[24,0.22],[56,0.14],[120,0.09]]){
+    const n=oct[0], t=document.createElement("canvas"); t.width=n; t.height=n;
+    const q=t.getContext("2d"); const im=q.createImageData(n,n), d=im.data;
+    for(let i=0;i<d.length;i+=4){ const v=(Math.random()*255)|0; d[i]=d[i+1]=d[i+2]=v; d[i+3]=255; }
+    q.putImageData(im,0,0); x.globalAlpha=oct[1]; x.drawImage(t,0,0,S,S);
+  }
+  x.globalAlpha=1; return c;
+})();
+
+function vblob(x,cx,cy,rx,ry,rot,col,soft){
+  x.save(); x.translate(cx,cy); if(rot)x.rotate(rot); x.scale(1,ry/rx);
+  const g=x.createRadialGradient(0,0,rx*(soft||0),0,0,rx);
+  g.addColorStop(0,col); g.addColorStop(1,col.replace(/[0-9.]+\)$/,"0)"));
+  x.fillStyle=g; x.beginPath(); x.arc(0,0,rx,0,TAU); x.fill(); x.restore();
+}
+function headPath(x,o){                   // cranium->temple->zygomatic->gonion->chin
+  const wide=o.wide||1, child=o.child||0;
+  const CX=HW/2, w=HW*0.33*wide;
+  const top=HH*(0.13-child*0.02), chin=HH*(0.93-child*0.05);
+  const eye=HH*(0.44+child*0.03), jaw=HH*(0.74-child*0.03);
+  x.beginPath(); x.moveTo(CX,top);
+  x.bezierCurveTo(CX+w*0.92,top+HH*0.005, CX+w*1.08,eye-HH*0.10, CX+w*1.02,eye);
+  x.bezierCurveTo(CX+w*(1.00-child*0.06),eye+HH*0.06, CX+w*0.88,jaw-HH*0.07, CX+w*(0.72+child*0.10),jaw);
+  x.bezierCurveTo(CX+w*(0.56+child*0.12),jaw+HH*0.10, CX+w*0.26,chin-HH*0.005, CX,chin);
+  x.bezierCurveTo(CX-w*0.26,chin-HH*0.005, CX-w*(0.56+child*0.12),jaw+HH*0.10, CX-w*(0.72+child*0.10),jaw);
+  x.bezierCurveTo(CX-w*0.88,jaw-HH*0.07, CX-w*(1.00-child*0.06),eye+HH*0.06, CX-w*1.02,eye);
+  x.bezierCurveTo(CX-w*1.08,eye-HH*0.10, CX-w*0.92,top+HH*0.005, CX,top);
+  x.closePath();
+}
+function bakeHead(o){
+  o=o||{};
+  const gaunt=o.gaunt||0, child=o.child||0, wide=o.wide||1;
+  const key=(o.key===undefined?-1:o.key);
+  const c=document.createElement("canvas"); c.width=HW; c.height=HH;
+  const x=c.getContext("2d");
+  const sil=document.createElement("canvas"); sil.width=HW; sil.height=HH;
+  const s=sil.getContext("2d"); headPath(s,o); s.fillStyle="#fff"; s.fill();
+
+  const CX=HW/2, W=HW*0.33*wide;
+  const brow=HH*(0.42+child*0.04), eye=brow+HH*0.045;
+  const nose=eye+HH*(child?0.100:0.130);
+  const mouth=nose+HH*(child?0.075:0.085);
+  const jaw=HH*(0.74-child*0.03), chin=HH*(0.93-child*0.05);
+
+  headPath(x,o); x.fillStyle="#6e6e6e"; x.fill();
+  vblob(x,CX+key*W*0.10,brow-HH*0.105,W*1.02,HH*0.155,0,"rgba(255,255,255,0.30)",0.05);
+  vblob(x,CX,nose+HH*0.015,W*0.68,HH*0.120,0,"rgba(255,255,255,0.18)",0);
+  vblob(x,CX-W*0.94,brow-HH*0.010,W*0.34,HH*0.105,0,"rgba(0,0,0,0.50)",0);
+  vblob(x,CX+W*0.94,brow-HH*0.010,W*0.34,HH*0.105,0,"rgba(0,0,0,0.50)",0);
+
+  x.beginPath();                                  // BROW RIDGE — do not soften
+  x.moveTo(CX-W*0.88,brow-HH*0.026);
+  x.quadraticCurveTo(CX,brow-HH*0.080,CX+W*0.88,brow-HH*0.026);
+  x.quadraticCurveTo(CX,brow-HH*0.046,CX-W*0.88,brow-HH*0.026);
+  x.fillStyle="rgba(255,255,255,0.26)"; x.fill();
+  vblob(x,CX-W*0.46,brow+HH*0.014,W*0.46,HH*0.046,-0.12,"rgba(0,0,0,0.70)",0.20);
+  vblob(x,CX+W*0.46,brow+HH*0.014,W*0.46,HH*0.046, 0.12,"rgba(0,0,0,0.70)",0.20);
+
+  for(const sg of [-1,1]){                        // sphere in a hole, not a disc
+    const ox=CX+sg*W*0.46;
+    vblob(x,ox,eye-HH*0.004,W*0.42,HH*0.064,0,"rgba(0,0,0,"+(0.48+gaunt*0.44)+")",0.10);
+    vblob(x,ox+sg*W*0.18,eye-HH*0.022,W*0.20,HH*0.036,0,"rgba(0,0,0,0.55)",0);
+    if(o.hollow)continue;
+    vblob(x,ox,eye+HH*0.002,W*0.21,HH*0.038,0,"rgba(255,255,255,0.50)",0.10);
+    vblob(x,ox-sg*W*0.05,eye+HH*0.012,W*0.12,HH*0.018,0,"rgba(255,255,255,0.34)",0);
+    vblob(x,ox,eye-HH*0.026,W*0.25,HH*0.024,0,"rgba(0,0,0,0.62)",0.10);
+    x.fillStyle="rgba(255,255,255,0.42)";
+    x.beginPath(); x.ellipse(ox,eye+HH*0.026,W*0.19,HH*0.005,0,0,TAU); x.fill();
+    x.fillStyle="rgba(0,0,0,0.88)";
+    x.beginPath(); x.ellipse(ox+(o.gaze||0)*W*0.07,eye+HH*0.004,W*0.085,HH*0.019,0,0,TAU); x.fill();
+  }
+
+  vblob(x,CX-key*W*0.09,(brow+nose)/2,W*0.11,HH*0.078,0,"rgba(255,255,255,0.32)",0.15);
+  vblob(x,CX+key*W*0.17,(brow+nose)/2+HH*0.010,W*0.14,HH*0.072,0,"rgba(0,0,0,0.40)",0);
+  vblob(x,CX,nose-HH*0.006,W*0.22,HH*0.030,0,"rgba(255,255,255,0.24)",0.05);
+  for(const sg of [-1,1]) vblob(x,CX+sg*W*0.25,nose-HH*0.002,W*0.10,HH*0.020,0,"rgba(0,0,0,0.52)",0);
+  x.fillStyle="rgba(0,0,0,0.85)";
+  for(const sg of [-1,1]){ x.beginPath();
+    x.ellipse(CX+sg*W*0.115,nose+HH*0.008,W*0.055,HH*0.012,sg*0.35,0,TAU); x.fill(); }
+  vblob(x,CX,nose+HH*0.030,W*0.30,HH*0.024,0,"rgba(0,0,0,0.38)",0);
+
+  const dr=o.frown?1:0;
+  x.fillStyle="rgba(0,0,0,0.80)";
+  x.beginPath(); x.moveTo(CX-W*0.34,mouth);
+  x.quadraticCurveTo(CX,mouth+HH*(0.012+dr*0.012),CX+W*0.34,mouth);
+  x.quadraticCurveTo(CX,mouth+HH*(0.024+dr*0.014),CX-W*0.34,mouth); x.fill();
+  vblob(x,CX,mouth-HH*0.015,W*0.26,HH*0.012,0,"rgba(255,255,255,0.20)",0);
+  vblob(x,CX,mouth+HH*0.032,W*0.22,HH*0.016,0,"rgba(0,0,0,0.40)",0);
+
+  for(const sg of [-1,1]){
+    vblob(x,CX+sg*W*0.36,mouth+HH*0.004,W*0.09,HH*0.016,0,"rgba(0,0,0,0.58)",0);
+    vblob(x,CX+sg*W*0.36,(nose+mouth)/2,W*0.09,HH*0.048,sg*0.25,"rgba(0,0,0,"+(0.22+gaunt*0.30)+")",0);
+    vblob(x,CX+sg*W*0.66,eye+HH*0.058,W*0.30,HH*0.055,sg*0.20,"rgba(255,255,255,"+(0.20+gaunt*0.18)+")",0.05);
+    vblob(x,CX+sg*W*0.60,mouth-HH*0.006,W*0.24,HH*0.062,0,"rgba(0,0,0,"+(0.16+gaunt*0.52)+")",0);
+    vblob(x,CX+sg*W*0.70,jaw+HH*0.012,W*0.28,HH*0.030,sg*0.35,"rgba(255,255,255,0.16)",0);
+  }
+  vblob(x,CX,chin-HH*0.058,W*0.22,HH*0.028,0,"rgba(255,255,255,0.26)",0);
+  vblob(x,CX,chin-HH*0.014,W*0.44,HH*0.030,0,"rgba(0,0,0,0.55)",0);
+
+  x.save(); x.globalCompositeOperation="soft-light"; x.globalAlpha=0.45+gaunt*0.25;
+  x.drawImage(MOTTLE,0,0,HW,HH); x.restore();
+
+  x.globalCompositeOperation="destination-in"; x.drawImage(sil,0,0);
+  x.globalCompositeOperation="source-atop";
+  const eg=x.createRadialGradient(CX+key*W*0.25,brow,W*0.55,CX,HH*0.55,W*1.65);
+  eg.addColorStop(0,"rgba(0,0,0,0)"); eg.addColorStop(1,"rgba(0,0,0,0.58)");
+  x.fillStyle=eg; x.fillRect(0,0,HW,HH);
+  x.globalCompositeOperation="source-over";
+
+  c.sil=sil;
+  c.lm={CX:CX,W:W,brow:brow,eye:eye,nose:nose,mouth:mouth,jaw:jaw,chin:chin};
+  return c;
+}
+const TINT=document.createElement("canvas"); TINT.width=HW; TINT.height=HH;
+const TI=TINT.getContext("2d");
+function tintPlate(plate,col,mode){       // scratch — draw the result immediately
+  TI.globalCompositeOperation="source-over"; TI.globalAlpha=1;
+  TI.clearRect(0,0,HW,HH); TI.drawImage(plate,0,0);
+  TI.globalCompositeOperation=mode||"multiply"; TI.fillStyle=col; TI.fillRect(0,0,HW,HH);
+  TI.globalCompositeOperation="destination-in"; TI.drawImage(plate.sil,0,0);
+  TI.globalCompositeOperation="source-over";
+  return TINT;
+}
+/* rim light straight out of the silhouette: draw it, knock out a copy shifted
+   toward the light, and the crescent left over hugs the far edge. This is what
+   stops a dark shape being a hole cut in the background. */
+function bakeRim(sil,dx,dy,c0,c1,blur){
+  const w=sil.width,h=sil.height;
+  const c=document.createElement("canvas"); c.width=w; c.height=h;
+  const x=c.getContext("2d");
+  x.drawImage(sil,0,0);
+  x.globalCompositeOperation="destination-out"; x.drawImage(sil,dx,dy);
+  x.globalCompositeOperation="source-in";
+  const g=x.createLinearGradient(0,0,0,h);
+  g.addColorStop(0,c0); g.addColorStop(1,c1);
+  x.fillStyle=g; x.fillRect(0,0,w,h);
+  if(!blur)return c;
+  const b=document.createElement("canvas"); b.width=w; b.height=h;
+  const q=b.getContext("2d");
+  if("filter" in q){ q.filter="blur("+blur+"px)"; q.drawImage(c,0,0); }
+  else { q.globalAlpha=0.34; for(let i=0;i<6;i++)q.drawImage(c,Math.cos(i)*blur,Math.sin(i)*blur); }
+  return b;
+}
+function bakeSSS(sil,cx,cy,r,col){        // light bleeding through thin flesh
+  const w=sil.width,h=sil.height;
+  const c=document.createElement("canvas"); c.width=w; c.height=h;
+  const x=c.getContext("2d");
+  const g=x.createRadialGradient(cx,cy,0,cx,cy,r);
+  g.addColorStop(0,col); g.addColorStop(1,col.replace(/[0-9.]+\)$/,"0)"));
+  x.fillStyle=g; x.fillRect(0,0,w,h);
+  x.globalCompositeOperation="destination-in"; x.drawImage(sil,0,0);
+  return c;
+}
+const HEADS={
+  snow : bakeHead({gaunt:1.0, wide:0.92, hollow:true}),
+  sleep: bakeHead({gaunt:0.10, wide:1.12, gaze:0.35}),
+  vert : bakeHead({gaunt:0.75, wide:0.78, hollow:true}),
+  dead : bakeHead({gaunt:0.55, wide:1.00, hollow:true, frown:1}),
+  card : bakeHead({child:1, wide:0.94, frown:1}),
+  rerun: bakeHead({gaunt:0.35, wide:1.00, gaze:-0.4}),
+  niel : bakeHead({gaunt:0.55, wide:0.90, frown:1, key:1}),
+  call : bakeHead({gaunt:0.80, wide:0.86, hollow:true})
+};
+const RIMS={}, SSSs={};
+for(const k in HEADS){
+  RIMS[k]=bakeRim(HEADS[k].sil,-9,-7,"rgba(190,235,255,0.95)","rgba(70,120,150,0.25)",3);
+  SSSs[k]=bakeSSS(HEADS[k].sil,HW*0.5,HH*0.62,HW*0.42,"rgba(255,90,60,0.55)");
+}
+/* a few HARD speculars on real ridges — a single hard highlight on a dark form
+   is what the eye reads as WET, and it is the cheapest fright in the file. */
+function wetSpec(g,plate,ox,oy,w,h,pts,t){
+  g.save(); g.translate(ox,oy); g.scale(w/HW,h/HH);
+  g.globalCompositeOperation="lighter";
+  for(let i=0;i<pts.length;i++){
+    const p=pts[i], fl=0.72+0.28*Math.sin(t*(2.1+i*0.7)+i);
+    g.save(); g.translate(p[0],p[1]); g.rotate(p[4]||0);
+    g.fillStyle="rgba(255,252,244,"+(p[5]*fl)+")";
+    g.beginPath(); g.ellipse(0,0,p[2],p[3],0,0,TAU); g.fill();
+    g.restore();
+  }
+  g.globalCompositeOperation="source-over"; g.restore();
+}
+function wetSetFor(lm){
+  const W=lm.W;
+  return [
+    [lm.CX-W*0.46, lm.eye+HH*0.024, W*0.15, HH*0.0045, 0.05, 0.55],
+    [lm.CX+W*0.46, lm.eye+HH*0.024, W*0.15, HH*0.0045,-0.05, 0.55],
+    [lm.CX-W*0.52, lm.eye-HH*0.004, W*0.030,HH*0.008,  0.00, 0.85],
+    [lm.CX+W*0.40, lm.eye-HH*0.004, W*0.030,HH*0.008,  0.00, 0.85],
+    [lm.CX,        lm.mouth+HH*0.006,W*0.20, HH*0.005, 0.00, 0.40],
+    [lm.CX-W*0.10, lm.nose+HH*0.006,W*0.035,HH*0.006,  0.30, 0.30]
+  ];
+}
+function mottle(g,x,y,w,h,alpha,mode){
+  g.save(); g.globalCompositeOperation=mode||"soft-light"; g.globalAlpha=alpha;
+  g.drawImage(MOTTLE,x,y,w,h); g.restore();
+}
+const FOLD=(function(){                   // one cloth fold: shadow / core / shadow
+  const c=document.createElement("canvas"); c.width=64; c.height=1;
+  const x=c.getContext("2d");
+  const g=x.createLinearGradient(0,0,64,0);
+  g.addColorStop(0.00,"rgba(0,0,0,0)");   g.addColorStop(0.26,"rgba(0,0,0,0.60)");
+  g.addColorStop(0.48,"rgba(255,255,255,0.20)"); g.addColorStop(0.62,"rgba(255,255,255,0.05)");
+  g.addColorStop(0.80,"rgba(0,0,0,0.44)"); g.addColorStop(1.00,"rgba(0,0,0,0)");
+  x.fillStyle=g; x.fillRect(0,0,64,1); return c;
+})();
+const SHOULDER=(function(){
+  const c=document.createElement("canvas"); c.width=64; c.height=32;
+  const x=c.getContext("2d");
+  let g=x.createLinearGradient(0,0,0,32);
+  g.addColorStop(0,"rgba(255,255,255,0.26)"); g.addColorStop(1,"rgba(255,255,255,0)");
+  x.fillStyle=g; x.fillRect(0,0,64,32);
+  g=x.createRadialGradient(32,1,1,32,1,17);
+  g.addColorStop(0,"rgba(0,0,0,0.80)"); g.addColorStop(1,"rgba(0,0,0,0)");
+  x.fillStyle=g; x.fillRect(0,0,64,32);
+  return c;
+})();
+function shroudPath(g,x0,y0,w,h,t,seed){
+  const top=w*0.40;
+  g.beginPath(); g.moveTo(x0-top,y0);
+  g.bezierCurveTo(x0-top-w*0.12,y0+h*0.20, x0-w*0.44,y0+h*0.58, x0-w*0.52,y0+h);
+  for(let i=0;i<=12;i++){                 // the hem is a wave, never a line
+    const u=i/12, hx=x0-w*0.52+u*w*1.04;
+    const hy=y0+h+Math.sin(u*7.1+seed+t*0.8)*h*0.030+Math.sin(u*3.0-seed*2+t*0.5)*h*0.048;
+    g.lineTo(hx,hy);
+  }
+  g.bezierCurveTo(x0+w*0.44,y0+h*0.58, x0+top+w*0.12,y0+h*0.20, x0+top,y0);
+  g.quadraticCurveTo(x0,y0-h*0.07,x0-top,y0);
+  g.closePath();
+}
+function drawShroud(g,x0,y0,w,h,t,col,seed){
+  g.save();
+  shroudPath(g,x0,y0,w,h,t,seed);
+  g.fillStyle=col; g.fill(); g.clip();
+  for(let i=0;i<6;i++){
+    const ph=seed*3+i*1.93;
+    const fx=x0+(i/5-0.5)*w*0.94+Math.sin(t*0.5+ph)*w*0.03;
+    const fw=w*(0.16+0.13*Math.abs(Math.sin(ph)));
+    g.globalAlpha=0.26+0.30*Math.abs(Math.sin(ph*1.7));
+    g.drawImage(FOLD,fx-fw/2,y0-h*0.10,fw,h*1.25);
+  }
+  g.globalAlpha=1;
+  g.drawImage(SHOULDER,x0-w*0.58,y0-h*0.09,w*1.16,h*0.46);
+  mottle(g,x0-w*0.6,y0-h*0.1,w*1.2,h*1.2,0.30);
+  g.restore();
+}
+/* hair: MASS first (survives downscale), then sheen, then strands.
+   layer 0 goes behind the head, layer 1 in front. roots lag the head by `lag`,
+   which is the cue that says this is attached to something that just moved. */
+function drawHair(g,cx,cy,hw,hh,t,lag,col,strandCol,layer){
+  const sw=Math.sin(t*1.05)*hw*0.05+lag;
+  if(layer===0){
+    g.save(); g.beginPath();
+    g.moveTo(cx-hw*0.42,cy-hh*0.02);
+    g.bezierCurveTo(cx-hw*0.48,cy-hh*0.40, cx+hw*0.48,cy-hh*0.40, cx+hw*0.42,cy-hh*0.02);
+    g.bezierCurveTo(cx+hw*0.52,cy+hh*0.26, cx+hw*0.46+sw,cy+hh*0.52, cx+hw*0.34+sw*1.8,cy+hh*0.74);
+    for(let i=1;i<=9;i++){
+      const u=i/9, x0=cx+hw*0.34+sw*1.8, x1=cx-hw*0.34+sw*1.8;
+      const hy=cy+hh*0.74-Math.sin(u*9.3+t*0.6)*hh*0.035-Math.sin(u*3.7+1.4)*hh*0.065;
+      g.lineTo(x0+(x1-x0)*u,hy);
+    }
+    g.bezierCurveTo(cx-hw*0.46+sw,cy+hh*0.50, cx-hw*0.52,cy+hh*0.24, cx-hw*0.42,cy-hh*0.02);
+    g.closePath(); g.fillStyle=col; g.fill(); g.clip();
+    const sg=g.createLinearGradient(0,cy-hh*0.36,0,cy+hh*0.16);
+    sg.addColorStop(0,"rgba(255,255,255,0)"); sg.addColorStop(0.52,"rgba(255,255,255,0.14)");
+    sg.addColorStop(1,"rgba(255,255,255,0)");
+    g.fillStyle=sg; g.fillRect(cx-hw,cy-hh,hw*2,hh*2.4);
+    const dg=g.createLinearGradient(0,cy+hh*0.20,0,cy+hh*0.76);
+    dg.addColorStop(0,"rgba(0,0,0,0)"); dg.addColorStop(1,"rgba(0,0,0,0.60)");
+    g.fillStyle=dg; g.fillRect(cx-hw,cy+hh*0.20,hw*2,hh);
+    g.restore(); return;
+  }
+  g.save();
+  g.strokeStyle=strandCol; g.lineWidth=Math.max(0.9,hw*0.020); g.lineCap="round";
+  for(let i=0;i<13;i++){
+    const u=i/12, a=-Math.PI*0.94+u*Math.PI*0.88;
+    const x0=cx+Math.cos(a)*hw*0.38, y0=cy+Math.sin(a)*hh*0.30-hh*0.02;
+    const dl=lag*(0.3+u*1.1)+Math.sin(t*1.3+i*2.3)*hw*0.025;
+    const len=hh*(0.28+Math.abs(Math.sin(i*2.1))*0.30);
+    g.globalAlpha=0.45+0.45*Math.abs(Math.sin(i*1.7));
+    g.beginPath(); g.moveTo(x0,y0);
+    g.quadraticCurveTo(x0+dl*0.7,y0+len*0.6, x0+dl*2.0+(u-0.5)*hw*0.12, y0+len);
+    g.stroke();
+  }
+  g.globalAlpha=1; g.restore();
+}
+
 // the broadcast feed (low res for chunky pixels)
 const FW=320,FH=240;
 const feed=document.createElement("canvas"); feed.width=FW; feed.height=FH;
@@ -1527,6 +1829,111 @@ const WALLTEX=document.createElement("canvas");
 const DUST=[]; for(let i=0;i<70;i++)DUST.push({x:Math.random(),y:Math.random(),
   s:0.5+Math.random()*1.4, vx:(Math.random()-0.5)*0.008, vy:-0.004-Math.random()*0.010,
   ph:Math.random()*TAU});
+
+/* ============================================================================
+   THE TUBE — the picture was a pasted axis-aligned texture. Now it is glass:
+   barrel distortion in 26 slices so vertical edges bow and the corners get
+   eaten by the mask, half-res channel copies pushed apart and masked to the
+   RIM so misconvergence only appears where a real shadow mask misconverges,
+   P22 phosphor persistence, a genuine highlight bloom, and an interlace comb
+   in SCREEN space so it cannot moire against the 240->278 stretch.
+   NOTE: the interlace field counter is IFIELD — FIELD is the baked landscape.
+   ========================================================================= */
+const chW=FW>>1, chH=FH>>1;
+const chR=document.createElement("canvas"); chR.width=chW; chR.height=chH;
+const CRc=chR.getContext("2d");
+const chB=document.createElement("canvas"); chB.width=chW; chB.height=chH;
+const CBc=chB.getContext("2d");
+const EDGEMASK=(function(){
+  const c=document.createElement("canvas"); c.width=chW; c.height=chH;
+  const x=c.getContext("2d");
+  const g=x.createRadialGradient(chW/2,chH/2,chH*0.34,chW/2,chH/2,chH*0.86);
+  g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(1,"rgba(0,0,0,1)");
+  x.fillStyle=g; x.fillRect(0,0,chW,chH); return c;
+})();
+function chanCopy(cc,src,mul){
+  cc.globalCompositeOperation="source-over"; cc.globalAlpha=1;
+  cc.clearRect(0,0,chW,chH);
+  cc.drawImage(src,0,0,chW,chH);
+  cc.globalCompositeOperation="multiply"; cc.fillStyle=mul; cc.fillRect(0,0,chW,chH);
+  cc.globalCompositeOperation="destination-in"; cc.drawImage(EDGEMASK,0,0);
+  cc.globalCompositeOperation="source-over";
+}
+function blitTube(g,src,x,y,w,h,KH,KV,OS,rowLum,n){
+  n=n||26;
+  const bw=w*OS, bx=x+(w-bw)/2, bh=h*OS, by=y+(h-bh)/2;
+  for(let i=0;i<n;i++){
+    const u0=i/n, u1=(i+1)/n;
+    const dy0=by+bh*(0.5+(u0-0.5)*(1+KV*(1-(2*u0-1)*(2*u0-1))));
+    const dy1=by+bh*(0.5+(u1-0.5)*(1+KV*(1-(2*u1-1)*(2*u1-1))));
+    const v=(u0+u1)-1;
+    let k=1+KH*(1-v*v), bend=0;
+    if(rowLum){ const L=rowLum[(i*rowLum.length/n)|0]; k+=L*0.012; bend=L*3.0; }
+    const dw=bw*k, dx=bx+(bw-dw)/2-bend;
+    g.drawImage(src, 0,u0*src.height, src.width,(u1-u0)*src.height,
+                dx,dy0, dw, Math.max(1,dy1-dy0)+0.6);
+  }
+}
+const persist=document.createElement("canvas"); persist.width=FW; persist.height=FH;
+const P=persist.getContext("2d");
+const BLW=40, BLH=26;
+const bloomS=document.createElement("canvas"); bloomS.width=BLW; bloomS.height=BLH;
+const BL=bloomS.getContext("2d",{willReadFrequently:true});
+BL.imageSmoothingEnabled=true;
+function tickTube(){
+  P.globalCompositeOperation="source-over"; P.globalAlpha=1;
+  P.fillStyle="rgba(0,0,0,0.34)"; P.fillRect(0,0,FW,FH);
+  P.globalCompositeOperation="lighter"; P.globalAlpha=0.26; P.drawImage(feed,0,0);
+  P.globalAlpha=1; P.globalCompositeOperation="source-over";
+  BL.globalCompositeOperation="source-over"; BL.clearRect(0,0,BLW,BLH);
+  BL.drawImage(feed,0,0,BLW,BLH);
+  BL.globalCompositeOperation="multiply";
+  BL.drawImage(bloomS,0,0); BL.drawImage(bloomS,0,0);
+  BL.globalCompositeOperation="source-over";
+}
+let ROWL=new Float32Array(BLH);
+function rowLuma(){
+  const d=BL.getImageData(0,0,BLW,BLH).data;
+  for(let r=0;r<BLH;r++){
+    let s=0; const o=r*BLW*4;
+    for(let i=0;i<BLW;i++){ const q=o+i*4; s+=d[q]*0.30+d[q+1]*0.59+d[q+2]*0.11; }
+    ROWL[r]=s/BLW/255;
+  }
+  return ROWL;
+}
+function paintTube(g,jx,jy,glitch){
+  const RL=rowLuma();
+  blitTube(g,feed,SCR.x+jx,SCR.y+jy,SCR.w,SCR.h,0.045,0.045,1.04,RL,26);
+  const sep=1.4+glitch*3.2;
+  chanCopy(CRc,feed,"#ff2020"); chanCopy(CBc,feed,"#2040ff");
+  g.globalCompositeOperation="lighter"; g.globalAlpha=0.55;
+  blitTube(g,chR,SCR.x+jx-sep,SCR.y+jy,SCR.w,SCR.h,0.045,0.045,1.04,null,8);
+  blitTube(g,chB,SCR.x+jx+sep,SCR.y+jy,SCR.w,SCR.h,0.045,0.045,1.04,null,8);
+  g.globalAlpha=1; g.globalCompositeOperation="source-over";
+}
+let COMBPAT=null;
+function combPattern(g){
+  if(COMBPAT)return COMBPAT;
+  const c=document.createElement("canvas"); c.width=4; c.height=4;
+  const x=c.getContext("2d");
+  x.fillStyle="rgba(0,0,0,0.42)"; x.fillRect(0,0,4,1);
+  x.fillStyle="rgba(0,0,0,0.20)"; x.fillRect(0,2,4,1);
+  COMBPAT=g.createPattern(c,"repeat"); return COMBPAT;
+}
+let IFIELD=0;
+function glassPass(g){
+  g.globalCompositeOperation="lighter";
+  g.globalAlpha=0.22; g.drawImage(persist,SCR.x,SCR.y,SCR.w,SCR.h);
+  g.globalAlpha=0.20;
+  g.imageSmoothingEnabled=true;
+  g.drawImage(bloomS,SCR.x-3,SCR.y-3,SCR.w+6,SCR.h+6);
+  g.imageSmoothingEnabled=false;
+  g.globalAlpha=1; g.globalCompositeOperation="source-over";
+  IFIELD^=1;
+  g.save(); g.translate(0,IFIELD);
+  g.fillStyle=combPattern(g); g.fillRect(SCR.x,SCR.y-1,SCR.w,SCR.h+2);
+  g.restore();
+}
 
 let tGlobal=0;
 
@@ -1634,63 +2041,74 @@ function drawAnom(g,def,t,prog){
   switch(def.id){
 
   case "snow": {
+    // the face is NEVER drawn. It is only a modulation of the grain — the plate
+    // multiplies the noise where the skull occludes and lifts it where the skull
+    // is lit, so no outline exists anywhere in the frame and it ASSEMBLES.
     g.fillStyle="#000"; g.fillRect(0,0,FW,FH);
     g.globalAlpha=0.95; g.drawImage(noiseTiles[(t*24|0)%8],0,0,FW,FH); g.globalAlpha=1;
-    // face carved out of the grain by darkening around it
-    g.save();
-    g.globalCompositeOperation="multiply";
-    const cx=FW/2, cy=FH/2-6, s=1+prog*0.25;
-    const grd=g.createRadialGradient(cx,cy,10,cx,cy,120);
-    grd.addColorStop(0,"rgba(255,255,255,1)"); grd.addColorStop(1,"rgba(40,40,40,1)");
-    g.fillStyle=grd; g.fillRect(0,0,FW,FH);
+
+    const s=1.00+prog*0.30, hw=HW*0.62*s, hh=HH*0.62*s;
+    const hx=FW/2+Math.sin(t*0.31)*4, hy=FH*0.50+Math.sin(t*0.23)*3;
+    g.save(); g.translate(hx,hy);
+    g.globalCompositeOperation="multiply"; g.globalAlpha=clamp(prog*1.5,0,0.97);
+    g.drawImage(HEADS.snow,-hw/2,-hh/2,hw,hh);
+    g.globalCompositeOperation="lighter"; g.globalAlpha=clamp(prog*1.0,0,0.62);
+    g.drawImage(HEADS.snow,-hw/2,-hh/2,hw,hh);
+    g.globalAlpha=clamp((prog-0.30)*1.6,0,0.85);
+    g.drawImage(RIMS.snow,-hw/2,-hh/2,hw,hh);
+    g.globalCompositeOperation="source-over"; g.globalAlpha=1;
     g.restore();
-    g.save(); g.globalAlpha=clamp(prog*1.5,0,0.92);
-    g.fillStyle="#000";
-    // skull-ish: eyes + mouth as dark voids
-    const cx2=FW/2, cy2=FH/2-6;
-    g.beginPath(); g.ellipse(cx2-26,cy2-10,13,17,0.15,0,TAU); g.fill();
-    g.beginPath(); g.ellipse(cx2+26,cy2-10,13,17,-0.15,0,TAU); g.fill();
-    g.beginPath(); g.ellipse(cx2,cy2+16,6,9,0,0,TAU); g.fill();
-    g.beginPath(); g.ellipse(cx2,cy2+44,30,10+prog*8,0,0,TAU); g.fill();
-    // white pinpricks
-    g.globalAlpha=clamp(prog*1.6,0,1); g.fillStyle="#fff";
-    g.fillRect(cx2-28+Math.sin(t*3)*2,cy2-10,3,3); g.fillRect(cx2+24+Math.sin(t*3)*2,cy2-10,3,3);
-    g.restore();
+
+    g.save(); g.globalCompositeOperation="multiply";
+    const vg=g.createRadialGradient(hx,hy,50,hx,hy,150);
+    vg.addColorStop(0,"rgba(255,255,255,1)"); vg.addColorStop(1,"rgba(46,46,46,1)");
+    g.fillStyle=vg; g.fillRect(0,0,FW,FH); g.restore();
     break; }
 
   case "sleep": {
-    g.fillStyle="#e8e2d0"; g.fillRect(0,0,FW,FH);
-    const w=1-prog*0.25;
-    g.fillStyle="rgba(255,255,255,"+(0.35+prog*0.4)+")"; g.fillRect(0,0,FW,FH);
-    const sway=Math.sin(t*1.6)*10, lean=prog*26;
-    g.save(); g.translate(FW/2+sway, FH*0.62+lean); g.scale(1+prog*0.35,1+prog*0.35);
-    // body / suit
-    g.fillStyle="#3a2b53";
-    g.beginPath(); g.moveTo(-46,120); g.lineTo(-30,10); g.lineTo(30,10); g.lineTo(46,120); g.closePath(); g.fill();
-    // bowtie
-    g.fillStyle="#c8213a";
-    g.beginPath(); g.moveTo(0,6); g.lineTo(-20,-4); g.lineTo(-20,16); g.closePath(); g.fill();
-    g.beginPath(); g.moveTo(0,6); g.lineTo(20,-4); g.lineTo(20,16); g.closePath(); g.fill();
-    // head
-    g.fillStyle="#f0d7b0"; g.beginPath(); g.ellipse(0,-38,44,50,0,0,TAU); g.fill();
-    g.strokeStyle="#8a6a44"; g.lineWidth=2; g.stroke();
-    // hinged jaw line
-    g.beginPath(); g.moveTo(-40,-24); g.lineTo(-14,-6); g.moveTo(40,-24); g.lineTo(14,-6); g.stroke();
-    // eyes — dead, painted
-    g.fillStyle="#fff"; g.beginPath(); g.ellipse(-16,-50,11,13,0,0,TAU); g.fill();
-    g.beginPath(); g.ellipse(16,-50,11,13,0,0,TAU); g.fill();
-    g.fillStyle="#111";
-    const ex=Math.sin(t*0.9)*3;
-    g.beginPath(); g.arc(-16+ex,-48,5.5,0,TAU); g.fill();
-    g.beginPath(); g.arc(16+ex,-48,5.5,0,TAU); g.fill();
-    // grin
-    g.strokeStyle="#a01828"; g.lineWidth=4; g.beginPath();
-    g.arc(0,-24,24,0.15*Math.PI,0.85*Math.PI); g.stroke();
-    for(let i=-3;i<=3;i++){ g.beginPath(); g.moveTo(i*7,-24+Math.cos(i*0.35)*0+22-Math.abs(i)*1.4);
-      g.lineTo(i*7,-24+16-Math.abs(i)*1.4); g.stroke(); }
+    // full stack: shroud, hair behind, subsurface through the latex, tinted
+    // plate, puppet furniture painted in PLATE space so the hinge lands on the
+    // real cheek line and the rouge on the real malar, wet speculars, fringe.
+    g.fillStyle="#0b0806"; g.fillRect(0,0,FW,FH);
+    const bg=g.createRadialGradient(FW*0.5,FH*0.36,10,FW*0.5,FH*0.5,190);
+    bg.addColorStop(0,"rgba(190,172,138,0.45)"); bg.addColorStop(1,"rgba(16,11,8,0)");
+    g.fillStyle=bg; g.fillRect(0,0,FW,FH);
+
+    const sway=Math.sin(t*1.15)*7, lean=prog*22;
+    const hs=0.62+prog*0.20, hw=HW*hs*0.52, hh=HH*hs*0.52;
+    const hx=FW/2+sway, hy=FH*0.40+lean;
+    const lag=Math.cos(t*1.15)*3.0;
+
+    drawShroud(g,hx,hy+hh*0.42,hw*2.0,FH*0.60,t,"#1b1426",0.7);
+    g.save(); g.translate(hx,hy); g.rotate(Math.sin(t*0.5)*0.05);
+    drawHair(g,0,-hh*0.16,hw,hh,t,lag,"rgba(14,8,12,0.97)",null,0);
+    g.globalCompositeOperation="lighter"; g.globalAlpha=0.45;
+    g.drawImage(SSSs.sleep,-hw/2,-hh/2,hw,hh);
+    g.globalCompositeOperation="source-over"; g.globalAlpha=1;
+    g.drawImage(tintPlate(HEADS.sleep,"#e9cfa4"),-hw/2,-hh/2,hw,hh);
+
+    const L=HEADS.sleep.lm;
+    g.save(); g.translate(-hw/2,-hh/2); g.scale(hw/HW,hh/HH);
+    g.strokeStyle="rgba(20,10,8,0.55)"; g.lineWidth=3;
+    g.beginPath();
+    g.moveTo(L.CX-L.W*0.96,L.eye+HH*0.03);
+    g.quadraticCurveTo(L.CX,L.mouth-HH*0.02,L.CX+L.W*0.96,L.eye+HH*0.03);
+    g.stroke();
+    g.globalCompositeOperation="multiply";
+    for(const sg of [-1,1])
+      vblob(g,L.CX+sg*L.W*0.62,L.mouth-HH*0.02,L.W*0.30,HH*0.045,0,"rgba(210,60,60,0.55)",0);
+    g.globalCompositeOperation="lighter";
+    vblob(g,L.CX-L.W*0.22,L.brow-HH*0.09,L.W*0.30,HH*0.035,-0.3,"rgba(255,240,215,0.40)",0);
+    g.globalCompositeOperation="source-over";
     g.restore();
-    // vignette + "GOODNIGHT"
-    g.fillStyle="rgba(0,0,0,"+(0.10)+")"; g.fillRect(0,0,FW,FH);
+
+    wetSpec(g,HEADS.sleep,-hw/2,-hh/2,hw,hh,wetSetFor(L),t);
+    drawHair(g,0,-hh*0.16,hw,hh,t,lag,null,"rgba(30,16,20,0.85)",1);
+    g.globalCompositeOperation="lighter"; g.globalAlpha=0.70;
+    g.drawImage(RIMS.sleep,-hw/2,-hh/2,hw,hh);
+    g.globalAlpha=1; g.globalCompositeOperation="source-over";
+    g.restore();
+
     g.fillStyle="rgba(60,30,60,"+(0.5+Math.sin(t*4)*0.3)+")";
     g.font="bold 17px 'Courier New',monospace"; g.textAlign="center";
     g.fillText("GOODNIGHT, OPERATOR",FW/2,30);
@@ -1939,9 +2357,9 @@ function renderFeed(t){
       F.fillStyle="rgba(140,255,190,"+(A.banishFx*0.35)+")"; F.fillRect(0,0,FW,FH);
     }
   }
-  // permanent scanlines in the feed
-  F.fillStyle="rgba(0,0,0,.22)";
-  for(let y=0;y<FH;y+=2)F.fillRect(0,y,FW,1);
+  // scanlines are now the screen-space interlace comb in glassPass(), which
+  // does not moire against the 240->278 stretch the way this loop did
+  tickTube();
 }
 
 /* ---------- room ---------- */
@@ -2404,7 +2822,7 @@ function drawMainCRT(t){
     g.drawImage(feed,SCR.x+jx+3*glitch,SCR.y+jy,SCR.w,SCR.h);
     g.globalAlpha=1; g.globalCompositeOperation="source-over";
   }
-  g.drawImage(feed,SCR.x+jx,SCR.y+jy,SCR.w,SCR.h);
+  paintTube(g,jx,jy,glitch);
 
   // horizontal tear slices
   if(glitch>0.25&&S.flash){
@@ -2415,6 +2833,7 @@ function drawMainCRT(t){
                   SCR.x+off, SCR.y+sy, SCR.w, sh);
     }
   }
+  glassPass(g);
   // rolling brightness bar (CRT refresh)
   const rb=((t*90)%(SCR.h+120))-120;
   const rg=g.createLinearGradient(0,SCR.y+rb,0,SCR.y+rb+120);
