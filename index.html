@@ -2540,14 +2540,18 @@ function bakeField(){
 
   // --- snowfield first (trees sit on it), drifts carved by wind
   const fld=g.createLinearGradient(0,hz,0,H);
-  fld.addColorStop(0,"#5d6b80"); fld.addColorStop(0.30,"#78879a"); fld.addColorStop(1,"#a3b1bf");
+  // Kept below the tube on purpose. Measured: at #a3b1bf the snowfield ran 3.4x
+  // brighter than the CRT during DEAD AIR — the eye was dragged out of the window
+  // at exactly the moment the game wants you staring into a black screen.
+  fld.addColorStop(0,"#414c5c"); fld.addColorStop(0.30,"#56616f"); fld.addColorStop(1,"#6e7a88");
   g.fillStyle=fld; g.fillRect(0,hz-1,W,H-hz+1);
   for(let i=0;i<9;i++){                                      // dunes: lit crest, dark lee
     const y=hz+(H-hz)*(0.06+i*0.11), amp=H*(0.006+i*0.0035), ph=i*1.7;
     g.beginPath(); g.moveTo(0,y);
     for(let x=0;x<=W;x+=6)g.lineTo(x,y+Math.sin(x*0.021+ph)*amp+Math.sin(x*0.007+ph)*amp*1.6);
     g.lineTo(W,H); g.lineTo(0,H); g.closePath();
-    g.fillStyle="rgba(184,198,212,"+(0.05+i*0.018)+")"; g.fill();
+    // a real shadowed lee, not a second lighten — drifts need a dark side to have form
+    g.fillStyle="rgba(18,26,38,"+(0.10+i*0.022)+")"; g.fill();
     g.beginPath(); g.moveTo(0,y);
     for(let x=0;x<=W;x+=6)g.lineTo(x,y+Math.sin(x*0.021+ph)*amp+Math.sin(x*0.007+ph)*amp*1.6);
     g.strokeStyle="rgba(228,240,250,"+(0.10+i*0.02)+")"; g.lineWidth=S2*0.9; g.stroke();
