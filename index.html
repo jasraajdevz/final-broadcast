@@ -32,6 +32,9 @@
   --cyan:#57e6ff;
   --panel:#0d0f10; --panel-2:#151a1b; --edge:#2a3234;
   --ink:#c9d6d4;
+  /* Everything inside the cabinet is scaled down by fit() on small windows, so the
+     raw px above are a floor, not a target. --ui lets the player push all of it up. */
+  --ui:1;
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;
@@ -50,27 +53,27 @@ canvas#scene{position:absolute;inset:0;width:1280px;height:720px;display:block}
 #ui > *{pointer-events:auto}
 
 /* ---------- top status strip ---------- */
-#status{position:absolute;left:0;top:0;width:940px;height:66px;
+#status{position:absolute;left:0;top:0;width:940px;height:82px;
   background:linear-gradient(#12181a,#080b0c);border-bottom:2px solid #000;
   box-shadow:inset 0 -1px 0 #2c3739, 0 4px 12px rgba(0,0,0,.7);
   display:flex;align-items:center;gap:0;padding:0 10px}
-.rdo{padding:0 14px;border-right:1px solid #1e2628;height:44px;display:flex;
-  flex-direction:column;justify-content:center;min-width:118px}
-.rdo .lbl{font-size:9px;letter-spacing:2px;color:#5d6f70}
-.rdo .val{font-size:19px;letter-spacing:1px;color:var(--green);
+.rdo{padding:0 12px;border-right:1px solid #1e2628;height:58px;display:flex;
+  flex-direction:column;justify-content:center;min-width:112px}
+.rdo .lbl{font-size:calc(12px * var(--ui));letter-spacing:1.5px;color:#7d9294}
+.rdo .val{font-size:calc(24px * var(--ui));letter-spacing:1px;color:var(--green);
   text-shadow:0 0 8px rgba(109,255,154,.45);line-height:1.15}
-.rdo .sub{font-size:10px;color:#4d8f68}
+.rdo .sub{font-size:calc(13px * var(--ui));color:#5fae7f}
 .rdo.amberv .val{color:var(--amber);text-shadow:0 0 8px rgba(255,179,71,.45)}
 .rdo.cyanv .val{color:var(--cyan);text-shadow:0 0 8px rgba(87,230,255,.4)}
 #dreadWrap{flex:1;padding:0 14px}
-#dreadWrap .lbl{font-size:9px;letter-spacing:2px;color:#7a5a5a;margin-bottom:4px}
+#dreadWrap .lbl{font-size:calc(12px * var(--ui));letter-spacing:1.5px;color:#9c7676;margin-bottom:4px}
 #dreadBar{height:16px;background:#160c0c;border:1px solid #3a1a1a;position:relative;overflow:hidden}
 #dreadFill{position:absolute;inset:0;width:0%;background:linear-gradient(90deg,#7a2020,#ff3b30);
   transition:width .18s linear}
 #dreadBar .ticks{position:absolute;inset:0;background:repeating-linear-gradient(90deg,
   transparent 0 19px,#000 19px 20px)}
 #onair{margin-left:auto;padding:6px 12px;border:2px solid #4a1010;background:#1a0808;
-  color:#6b2b2b;font-size:12px;letter-spacing:3px}
+  color:#6b2b2b;font-size:calc(15px * var(--ui));letter-spacing:2px}
 #onair.live{background:#3a0a0a;border-color:#ff3b30;color:#ff5b50;
   text-shadow:0 0 10px rgba(255,59,48,.8);animation:pulseair 1.6s infinite}
 @keyframes pulseair{0%,100%{opacity:1}50%{opacity:.55}}
@@ -81,7 +84,7 @@ canvas#scene{position:absolute;inset:0;width:1280px;height:720px;display:block}
   box-shadow:inset 3px 0 0 #2c3739,-8px 0 24px rgba(0,0,0,.7);
   display:flex;flex-direction:column}
 #tabs{display:flex;border-bottom:1px solid #232c2e;background:#0a0e0f}
-.tab{flex:1;padding:11px 0;text-align:center;font-size:10px;letter-spacing:2px;
+.tab{flex:1;padding:11px 0;text-align:center;font-size:calc(13px * var(--ui));letter-spacing:1.5px;
   color:#54666a;cursor:pointer;border-right:1px solid #1a2223;background:#0a0e0f}
 .tab:last-child{border-right:0}
 .tab.on{color:var(--amber);background:#161c1d;box-shadow:inset 0 -2px 0 var(--amber)}
@@ -98,23 +101,23 @@ canvas#scene{position:absolute;inset:0;width:1280px;height:720px;display:block}
 .item.locked{opacity:.42;cursor:not-allowed}
 .item.owned{opacity:.5;cursor:default;border-color:#2a3a2e}
 .item .row1{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
-.item .nm{font-size:13.5px;letter-spacing:1px;color:#d8e6e4}
-.item .ct{font-size:12.5px;color:var(--amber)}
+.item .nm{font-size:calc(16px * var(--ui));letter-spacing:.5px;color:#d8e6e4}
+.item .ct{font-size:calc(15px * var(--ui));color:var(--amber)}
 .item.afford .ct{color:var(--green)}
-.item .ds{font-size:11px;color:#6b7d80;margin-top:3px;line-height:1.35}
-.item .st{font-size:11px;color:#4f6f60;margin-top:3px;display:flex;justify-content:space-between;
+.item .ds{font-size:calc(13.5px * var(--ui));color:#849699;margin-top:3px;line-height:1.35}
+.item .st{font-size:calc(13px * var(--ui));color:#68907d;margin-top:3px;display:flex;justify-content:space-between;
   padding-right:30px}
-.item .qty{position:absolute;right:8px;bottom:6px;font-size:16px;color:#2f4a4d}
-.hd{font-size:9px;letter-spacing:3px;color:#4d5e60;margin:10px 2px 6px;
+.item .qty{position:absolute;right:8px;bottom:6px;font-size:calc(20px * var(--ui));color:#3d6165}
+.hd{font-size:calc(12px * var(--ui));letter-spacing:2px;color:#6b8082;margin:10px 2px 6px;
   border-bottom:1px solid #1b2324;padding-bottom:4px}
 .bigbtn{display:block;width:100%;padding:12px;margin:6px 0;background:#1a0f04;
-  border:1px solid #6a4413;color:var(--amber);font-family:inherit;font-size:12px;
+  border:1px solid #6a4413;color:var(--amber);font-family:inherit;font-size:calc(14px * var(--ui));
   letter-spacing:2px;cursor:pointer}
 .bigbtn:hover{background:#2a1806;box-shadow:0 0 14px rgba(255,179,71,.2)}
 .bigbtn:disabled{opacity:.35;cursor:not-allowed;box-shadow:none;background:#12100c}
 .bigbtn.grn{background:#04180d;border-color:#2f7a4c;color:var(--green)}
 .bigbtn.grn:hover{background:#062a15;box-shadow:0 0 14px rgba(109,255,154,.2)}
-.note{font-size:9.5px;color:#63757a;line-height:1.5;padding:4px 2px}
+.note{font-size:calc(13px * var(--ui));color:#8496a0;line-height:1.5;padding:4px 2px}
 
 /* ---------- bottom console ---------- */
 #deck{position:absolute;left:0;top:600px;width:940px;height:120px;
@@ -128,8 +131,8 @@ canvas#scene{position:absolute;inset:0;width:1280px;height:720px;display:block}
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 /* deck/rack type runs large on purpose: the whole cabinet is scaled by fit(), so on a
    landscape phone (s≈0.52) these are the smallest sizes that stay legible. */
-.key .kn{font-size:17px}
-.key .kk{font-size:11px;color:#4e6062;letter-spacing:1px}
+.key .kn{font-size:calc(20px * var(--ui))}
+.key .kk{font-size:calc(13px * var(--ui));color:#6b8183;letter-spacing:1px}
 .key:hover{background:linear-gradient(#2b3436,#1a2122);color:#cfe0de}
 .key:active,.key.down{transform:translateY(3px);box-shadow:0 0 0 #050708,0 1px 4px rgba(0,0,0,.6)}
 .key.hot{border-color:#7a2a24;color:#ffb0a8}
@@ -138,9 +141,9 @@ canvas#scene{position:absolute;inset:0;width:1280px;height:720px;display:block}
 #sidekeys{width:150px;display:flex;flex-direction:column;gap:6px}
 .skey{flex:1;background:linear-gradient(#241a08,#140e04);border:1px solid #000;
   border-top:1px solid #5a4416;box-shadow:0 3px 0 #050708;color:var(--amber);
-  font-family:inherit;font-size:11px;letter-spacing:2px;cursor:pointer;
+  font-family:inherit;font-size:calc(14px * var(--ui));letter-spacing:1.5px;cursor:pointer;
   display:flex;flex-direction:column;align-items:center;justify-content:center}
-.skey small{font-size:8px;color:#8a6a30;letter-spacing:1px}
+.skey small{font-size:calc(11px * var(--ui));color:#a5813c;letter-spacing:1px}
 .skey:hover{background:linear-gradient(#332409,#1c1305)}
 .skey:disabled{opacity:.4;cursor:not-allowed}
 .skey.ready{animation:sponsorGlow 2.2s infinite}
@@ -153,29 +156,29 @@ canvas#scene{position:absolute;inset:0;width:1280px;height:720px;display:block}
 .sheet{width:840px;max-height:640px;background:linear-gradient(#0e1314,#080b0c);
   border:2px solid #2a3436;box-shadow:0 0 60px rgba(0,0,0,.9),inset 0 0 60px rgba(0,0,0,.6);
   display:flex;flex-direction:column}
-.sheet h2{margin:0;padding:12px 18px;font-size:14px;letter-spacing:5px;color:var(--amber);
+.sheet h2{margin:0;padding:12px 18px;font-size:calc(17px * var(--ui));letter-spacing:3px;color:var(--amber);
   border-bottom:1px solid #26302f;background:#0a0e0f;display:flex;justify-content:space-between;align-items:center}
 .x{cursor:pointer;color:#5c6e70;font-size:16px;letter-spacing:0;padding:0 6px}
 .x:hover{color:var(--red)}
 #manBody{display:flex;flex:1;min-height:0}
 #manList{width:250px;border-right:1px solid #202a2b;overflow-y:auto;background:#080b0c}
-.mrow{padding:10px 12px;font-size:12.5px;letter-spacing:1px;color:#61767a;cursor:pointer;
+.mrow{padding:10px 12px;font-size:calc(15px * var(--ui));letter-spacing:.5px;color:#61767a;cursor:pointer;
   border-bottom:1px solid #131a1b;display:flex;justify-content:space-between;gap:6px}
 .mrow:hover{background:#111819;color:#b7c9c7}
 .mrow.on{background:#161e1f;color:var(--amber);box-shadow:inset 3px 0 0 var(--amber)}
 .mrow.unk{color:#3b4749;font-style:italic}
-.mrow .tag{font-size:8px;color:#3f5052}
+.mrow .tag{font-size:calc(11px * var(--ui));color:#546a6c}
 #manPage{flex:1;padding:16px 20px;overflow-y:auto}
-#manPage h3{margin:0 0 2px;font-size:17px;letter-spacing:4px;color:#e6f2ef}
-#manPage .cls{font-size:9px;letter-spacing:3px;color:#6b4a4a;margin-bottom:12px}
+#manPage h3{margin:0 0 2px;font-size:calc(22px * var(--ui));letter-spacing:3px;color:#e6f2ef}
+#manPage .cls{font-size:calc(12px * var(--ui));letter-spacing:2px;color:#6b4a4a;margin-bottom:12px}
 #manPage canvas{width:320px;height:240px;image-rendering:pixelated;border:1px solid #263031;
   background:#000;float:right;margin:0 0 10px 14px}
 .fld{margin-bottom:11px}
-.fld .k{font-size:9px;letter-spacing:3px;color:#556769;margin-bottom:3px}
-.fld .v{font-size:13.5px;line-height:1.6;color:#b9cbc8}
+.fld .k{font-size:calc(12px * var(--ui));letter-spacing:2px;color:#6f8688;margin-bottom:3px}
+.fld .v{font-size:calc(16px * var(--ui));line-height:1.65;color:#b9cbc8}
 .fld .v.warn{color:#ff9a92}
 .ctag{display:inline-block;padding:3px 10px;border:1px solid var(--green-dim);
-  color:var(--green);font-size:12px;letter-spacing:3px;background:#04180d}
+  color:var(--green);font-size:calc(15px * var(--ui));letter-spacing:2px;background:#04180d}
 .ctag.unk{border-color:#3a3a3a;color:#4a5456;background:#0d0f10}
 #manList::-webkit-scrollbar,#manPage::-webkit-scrollbar{width:8px}
 #manList::-webkit-scrollbar-thumb,#manPage::-webkit-scrollbar-thumb{background:#243032}
@@ -186,19 +189,19 @@ canvas#scene{position:absolute;inset:0;width:1280px;height:720px;display:block}
 #adCanvasWrap{flex:1;position:relative;background:#000;overflow:hidden}
 #adCanvas{width:100%;height:100%;image-rendering:pixelated}
 #adBar{padding:9px 14px;background:#0a0e0f;border-top:1px solid #2a2418;
-  display:flex;justify-content:space-between;align-items:center;font-size:10px;letter-spacing:2px;color:#7a6a44}
+  display:flex;justify-content:space-between;align-items:center;font-size:calc(13px * var(--ui));letter-spacing:1.5px;color:#7a6a44}
 #adSkip{padding:7px 16px;background:#1a1206;border:1px solid #5a4416;color:var(--amber);
-  font-family:inherit;font-size:11px;letter-spacing:2px;cursor:pointer}
+  font-family:inherit;font-size:calc(14px * var(--ui));letter-spacing:1.5px;cursor:pointer}
 #adSkip:disabled{opacity:.35;cursor:not-allowed}
 
 /* signal lost */
 #lostSheet{width:660px;border:2px solid #5a1414;background:linear-gradient(#140606,#080303)}
 #lostSheet h2{color:var(--red);border-bottom-color:#3a1010;background:#0d0303}
-#lostBody{padding:22px 26px;font-size:12px;line-height:1.8;color:#c0a3a3}
+#lostBody{padding:22px 26px;font-size:calc(15px * var(--ui));line-height:1.75;color:#c0a3a3}
 #lostBody b{color:#ff8b82}
 #lostSheet.win #lostBody b{color:var(--green)}
 #lostBtns{display:flex;gap:10px;padding:0 26px 22px}
-#lostBtns button{flex:1;padding:14px;font-family:inherit;font-size:11px;letter-spacing:2px;cursor:pointer}
+#lostBtns button{flex:1;padding:14px;font-family:inherit;font-size:calc(14px * var(--ui));letter-spacing:1.5px;cursor:pointer}
 #reviveBtn{background:#1a1206;border:1px solid #6a4413;color:var(--amber)}
 #reviveBtn:hover{background:#2a1c08;box-shadow:0 0 16px rgba(255,179,71,.25)}
 #acceptBtn{background:#140606;border:1px solid #5a1414;color:#c46b63}
@@ -208,7 +211,7 @@ canvas#scene{position:absolute;inset:0;width:1280px;height:720px;display:block}
 #toasts{position:absolute;left:0;top:462px;width:940px;display:flex;flex-direction:column;
   align-items:center;gap:4px;z-index:30;pointer-events:none}
 .toast{padding:6px 16px;background:rgba(6,10,11,.92);border:1px solid #2a3436;
-  font-size:11px;letter-spacing:2px;color:#b9cbc8;animation:tin .3s ease-out}
+  font-size:calc(14px * var(--ui));letter-spacing:1.5px;color:#b9cbc8;animation:tin .3s ease-out}
 .toast.good{border-color:var(--green-dim);color:var(--green)}
 .toast.bad{border-color:#6b1a16;color:#ff8b82}
 .toast.gold{border-color:#6a4413;color:var(--amber)}
@@ -238,9 +241,8 @@ canvas#scene{position:absolute;inset:0;width:1280px;height:720px;display:block}
     <div id="status">
       <div class="rdo"><div class="lbl">SIGNAL</div><div class="val" id="rSig">0</div><div class="sub" id="rSigRate">+0 /s</div></div>
       <div class="rdo cyanv"><div class="lbl">SUBSCRIBERS</div><div class="val" id="rSub">0</div><div class="sub" id="rSubRate">+0 /s</div></div>
-      <div class="rdo amberv"><div class="lbl">RATINGS PTS</div><div class="val" id="rRp">0</div><div class="sub" id="rMult">x1.00</div></div>
-      <div class="rdo" style="min-width:150px"><div class="lbl">SHIFT ENDS 06:00</div><div class="val" id="rClock">23:00</div><div class="sub" id="rNight">STATION IDENT</div></div>
-      <div class="rdo" style="min-width:132px"><div class="lbl">VIEWERS THIS SEGMENT</div><div class="val" id="rQuota" style="font-size:15px">0 / 8</div>
+      <div class="rdo" style="min-width:136px"><div class="lbl">SHIFT ENDS 06:00</div><div class="val" id="rClock">23:00</div><div class="sub" id="rNight">STATION IDENT</div></div>
+      <div class="rdo" style="min-width:118px"><div class="lbl">VIEWERS NEEDED</div><div class="val" id="rQuota" style="font-size:calc(17px * var(--ui))">0 / 8</div>
         <div id="qBar" style="height:5px;background:#0e1a16;border:1px solid #1d3a2c;margin-top:3px;position:relative;overflow:hidden"><div id="qFill" style="position:absolute;inset:0;width:0%;background:linear-gradient(90deg,#1f6b39,#6dff9a)"></div></div></div>
       <div id="dreadWrap"><div class="lbl">DREAD</div>
         <div id="dreadBar"><div id="dreadFill"></div><div class="ticks"></div></div></div>
@@ -844,17 +846,21 @@ const AU={
 /* ============================================================================
    2. DATA
    ========================================================================= */
+/* Cost curve compressed from ~13x per tier to ~8.5x, and the per-purchase multipliers
+   eased. Playtest was "i aint even earning stuff": at the old numbers a 21-minute night
+   only ever revealed 4 of these 10, so most of the ladder was invisible and the bank
+   readout sat near zero because everything affordable got bought instantly. */
 const PRODUCERS=[
- {id:"rabbit", nm:"RABBIT EARS",     cost:15,     mul:1.15, sig:0.6,    reach:0.010, ds:"Bent coat hanger. Somehow it works."},
- {id:"dipole", nm:"DIPOLE ARRAY",    cost:190,    mul:1.16, sig:4.2,    reach:0.070, ds:"Roof-mounted. Hums in the rain."},
- {id:"vhf",    nm:"VHF MAST",        cost:2.4e3,  mul:1.17, sig:26,     reach:0.42,  ds:"Red beacon. Nobody climbs it twice."},
- {id:"relay",  nm:"MICROWAVE RELAY", cost:31e3,   mul:1.18, sig:170,    reach:2.6,   ds:"Line of sight to the next dead town."},
- {id:"head",   nm:"CABLE HEADEND",   cost:410e3,  mul:1.19, sig:1.1e3,  reach:16,    ds:"Copper into every living room."},
- {id:"sat",    nm:"SATELLITE UPLINK",cost:5.8e6,  mul:1.20, sig:7.4e3,  reach:105,   ds:"Bounce it off something in orbit."},
- {id:"ghost",  nm:"GHOST REPEATER",  cost:92e6,   mul:1.21, sig:52e3,   reach:720,   ds:"Rebroadcasts what was never sent."},
- {id:"mirror", nm:"ORBITAL MIRROR",  cost:1.5e9,  mul:1.22, sig:400e3,  reach:5.4e3, ds:"The whole hemisphere can see the picture."},
- {id:"dead",   nm:"DEAD CHANNEL 0",  cost:3.1e10, mul:1.23, sig:3.4e6,  reach:42e3,  ds:"A frequency with no license and no end."},
- {id:"choir",  nm:"THE CHOIR",       cost:9.0e11, mul:1.24, sig:31e6,   reach:340e3, ds:"They were the night shift, once."}
+ {id:"rabbit", nm:"RABBIT EARS",     cost:15,     mul:1.13, sig:0.8,    reach:0.014, ds:"Bent coat hanger. Somehow it works."},
+ {id:"dipole", nm:"DIPOLE ARRAY",    cost:140,    mul:1.13, sig:5.4,    reach:0.09,  ds:"Roof-mounted. Hums in the rain."},
+ {id:"vhf",    nm:"VHF MAST",        cost:1.3e3,  mul:1.14, sig:34,     reach:0.55,  ds:"Red beacon. Nobody climbs it twice."},
+ {id:"relay",  nm:"MICROWAVE RELAY", cost:12e3,   mul:1.14, sig:215,    reach:3.4,   ds:"Line of sight to the next dead town."},
+ {id:"head",   nm:"CABLE HEADEND",   cost:110e3,  mul:1.15, sig:1.4e3,  reach:21,    ds:"Copper into every living room."},
+ {id:"sat",    nm:"SATELLITE UPLINK",cost:1.0e6,  mul:1.15, sig:9.2e3,  reach:135,   ds:"Bounce it off something in orbit."},
+ {id:"ghost",  nm:"GHOST REPEATER",  cost:9.5e6,  mul:1.16, sig:64e3,   reach:900,   ds:"Rebroadcasts what was never sent."},
+ {id:"mirror", nm:"ORBITAL MIRROR",  cost:90e6,   mul:1.16, sig:480e3,  reach:6.5e3, ds:"The whole hemisphere can see the picture."},
+ {id:"dead",   nm:"DEAD CHANNEL 0",  cost:850e6,  mul:1.17, sig:4.0e6,  reach:50e3,  ds:"A frequency with no license and no end."},
+ {id:"choir",  nm:"THE CHOIR",       cost:8.0e9,  mul:1.17, sig:36e6,   reach:400e3, ds:"They were the night shift, once."}
 ];
 
 const UPGRADES=[
@@ -890,13 +896,13 @@ const COUNTERS=[
    until the segment's viewer quota is met — that hold is the pressure. */
 const MIN_REAL=3;               // real seconds per in-game minute -> ~21 min a night
 const RUNDOWN=[
- {nm:"STATION IDENT",     quota:8,     line:"Colour bars and the national anthem. Nobody is watching yet."},
- {nm:"THE LATE MOVIE",    quota:42,    line:"Something in black and white. The reel is not the one you threaded."},
- {nm:"OVERNIGHT NEWS",    quota:170,   line:"The autocue is running stories that have not happened."},
- {nm:"THE DEAD HOUR",     quota:620,   line:"03:00. Nothing is scheduled. Something transmits anyway."},
- {nm:"TEST TRANSMISSION", quota:2300,  line:"A tone and a card. The card is not the one in the vault."},
- {nm:"THE CHOIR HOUR",    quota:8200,  line:"They were the night shift once. They still sign in."},
- {nm:"SIGN-OFF PREP",     quota:27000, line:"Almost morning. Hold it together and you get to leave."}
+ {nm:"STATION IDENT",     quota:8,      line:"Colour bars and the national anthem. Nobody is watching yet."},
+ {nm:"THE LATE MOVIE",    quota:55,     line:"Something in black and white. The reel is not the one you threaded."},
+ {nm:"OVERNIGHT NEWS",    quota:380,    line:"The autocue is running stories that have not happened."},
+ {nm:"THE DEAD HOUR",     quota:2600,   line:"03:00. Nothing is scheduled. Something transmits anyway."},
+ {nm:"TEST TRANSMISSION", quota:20e3,   line:"A tone and a card. The card is not the one in the vault."},
+ {nm:"THE CHOIR HOUR",    quota:160e3,  line:"They were the night shift once. They still sign in."},
+ {nm:"SIGN-OFF PREP",     quota:1.2e6,  line:"Almost morning. Hold it together and you get to leave."}
 ];
 const SHIFT_MINUTES=RUNDOWN.length*60;
 function segIndex(){ return Math.min(RUNDOWN.length-1,Math.floor(S.shiftMin/60)); }
@@ -971,7 +977,7 @@ function freshState(){
     night:1, airtime:0, dread:0, shiftMin:0, stalled:false, survived:0,
     stats:{banished:0, wrong:0, scared:0, perfect:0, streak:0, bestStreak:0, ads:0},
     sponsorEnd:0, sponsorCd:0, revives:0,
-    flash:true, sfx:0.7, lastSave:Date.now(),
+    flash:true, sfx:0.7, ui:1.15, lastSave:Date.now(),
     started:false, tab:"tx", manPage:"snow"
   };
 }
@@ -1005,17 +1011,38 @@ function sigMult(){
   if(S.ups.preheat)m*=1.3; if(S.ups.comp)m*=2.2;
   return m;
 }
-function sigRate(){
+function sigRateRaw(){   // what the station WOULD make — payouts use this
   let base=0; for(const p of PRODUCERS)base+=(S.prod[p.id]||0)*p.sig;
   return base*sigMult();
 }
+function sigRate(){      // what it is actually making right now
+  let base=0; for(const p of PRODUCERS)if(prodLive(p.id))base+=(S.prod[p.id]||0)*p.sig;
+  return base*sigMult();
+}
 function subRate(){
-  let base=0; for(const p of PRODUCERS)base+=(S.prod[p.id]||0)*p.reach;
+  let base=0; for(const p of PRODUCERS)if(prodLive(p.id))base+=(S.prod[p.id]||0)*p.reach;
   let m=rpMult()*sponsorMult(); if(S.ups.halide)m*=1.6;
   m*=1+Math.min(1.5,S.stats.streak*0.03);
   return base*m;
 }
 function rpGain(){ return Math.floor(Math.pow(S.lifetimeSubs/1e4,0.5)); }
+
+/* --- sabotage ---------------------------------------------------------------
+   An anomaly used to be a pure countdown: nothing changed while it was on the
+   tube, so the only cost was a penalty later and the entity itself was scenery.
+   Now three of them attack three DIFFERENT things — banked income, production
+   capacity, and the lose condition itself.
+   Rules, all of them load-bearing:
+     * gated on stage===1, so a MASKED anomaly is never an unattributable debuff
+     * all state lives on A.active, so nulling it cannot leak a debuff into the
+       next intrusion
+     * first sighting is longer but HALF strength — a demo, not a hazing
+     * nothing may ever disable the key that banishes it                       */
+function sabOn(id){ return !!(A.active && A.active.def.id===id && A.active.stage===1); }
+function sabP(){ return A.active ? A.active.t/A.active.window : 0; }
+function sabK(){ return A.active ? (A.active.intensity||1) : 1; }
+// DEAD AIR eats transmitters off the air one tier at a time
+function prodLive(id){ return !(A.active && A.active.mute && A.active.mute.indexOf(id)>=0); }
 
 /* --- manual tuning ---------------------------------------------------------
    Without this the game is unplayable: with no producers sigRate() is 0, so the
@@ -1028,16 +1055,22 @@ function tuneYield(){
 
 /* --- difficulty --- */
 function depth(){ return S.stats.banished+S.stats.scared*2; }
+/* Difficulty lives in the GAP, not in a shrinking window. The old curve shrank the
+   window faster than the gap closed, so duty cycle actually FELL from 26% at depth 46
+   to 19% at depth 80 — the deepest player was the least haunted. And now that being on
+   screen costs you continuously, a short window means a late anomaly does less total
+   harm than an early one. Presence now rises from ~21% of the night to ~40%. */
 function anomInterval(){
   const d=depth();
-  let base=Math.max(11,27-d*0.35);
+  let base=Math.max(8,27-d*0.42);
   if(S.ups.failsafe)base+=1;
-  if(S.stalled)base*=0.55;   // behind on quota: the night leans on you
+  // floored: with sabotage suppressing income, an unfloored stall was a death spiral
+  if(S.stalled)base=Math.max(6.5,base*0.75);
   return base*rr(0.78,1.25);
 }
 function banishWindow(){
   const d=depth();
-  let w=Math.max(3.0,6.6-d*0.045);
+  let w=7.5-Math.min(1.5,d*0.02);   // 7.5s -> 6.0s floor
   if(S.ups.ferrite)w+=1.2;
   return w;
 }
@@ -1074,7 +1107,12 @@ function manifest(){
   A.warnDef=null; A.warn=0;
   const d=depth();
   const masked = d>=28 && Math.random()<0.22;
-  A.active={def, t:0, window:banishWindow()*(S.seen[def.id]?1:1.6), masked, stage:masked?0:1};
+  const first = !S.seen[def.id];
+  A.active={def, t:0,
+    window:banishWindow()*(first?1.25:1)+(masked?1.2:0),
+    masked, stage:masked?0:1,
+    intensity: first?0.5:1,      // a first meeting is a demonstration
+    held:0, mute:[], bite:1.9, rings:0, ringIv:1.5, dreadPaid:0};
   if(!S.seen[def.id]){ S.seen[def.id]=true; toast("NEW ENTRY LOGGED — "+def.nm,"gold");
     setTimeout(()=>toast("PRESS M TO READ THE MANUAL","gold"),900); }
   AU.setStatic(0.14); AU.setDrone(0.18, 38+Math.random()*18);
@@ -1110,9 +1148,11 @@ function wrongPress(cid){
 }
 function resolve(success,silent){
   const a=A.active; if(!a)return;
+  const hadMute=a.mute&&a.mute.length;
   A.active=null; A.glitch=0;
   AU.setStatic(0.03); AU.setDrone(0,42);
   AU.deadAir(false); AU.setHeart(46,0);
+  if(hadMute){ renderRack(); toast("TRANSMITTERS BACK ON AIR","good"); }
   if(success){
     S.stats.banished++; S.stats.streak++;
     S.stats.bestStreak=Math.max(S.stats.bestStreak,S.stats.streak);
@@ -1120,7 +1160,15 @@ function resolve(success,silent){
     if(fast)S.stats.perfect++;
     // floor the payout on tuneYield too — with no transmitters sigRate() is 0, and a
     // banish that pays nothing teaches the player that banishing doesn't matter
-    const bonus=Math.max(sigRate()*(fast?18:9), tuneYield()*(fast?26:14));
+    // payouts use the UNSABOTAGED rate — being robbed must not also cut your reward
+    let bonus=Math.max(sigRateRaw()*(fast?18:9), tuneYield()*(fast?26:14));
+    // THE TEST CARD GIRL gives back what she was holding, with interest. She is
+    // homesick, not hostile: banish her and she hands over the pile.
+    if(a.held>0){
+      const back=a.held*(fast?1.45:1.2);
+      bonus+=back;
+      toast("SHE GIVES IT BACK — +"+fmt(back)+" SIG","good");
+    }
     S.sig+=bonus;
     // banishing is the FAST way to make quota — that is what ties the two halves of
     // the game together instead of leaving anomalies as a pure tax on idle income
@@ -1133,10 +1181,49 @@ function resolve(success,silent){
   }
   scheduleNext();
 }
+/* Runs every frame an anomaly is actually present (stage 1 only). */
+function sabotageTick(dt,p){
+  const a=A.active; if(!a||a.stage!==1)return;
+
+  // DEAD AIR — it takes the station off the air one transmitter tier at a time,
+  // biggest first. Not a multiplier: rack rows go dark and the /s figure steps down.
+  if(a.def.id==="dead"){
+    a.bite-=dt;
+    if(a.bite<=0){
+      a.bite=Math.max(0.85,1.9-p*1.05);
+      const live=PRODUCERS.filter(q=>(S.prod[q.id]||0)>0&&prodLive(q.id));
+      if(live.length>(sabK()<1?1:0)){          // a first meeting never takes them all
+        const victim=live[live.length-1];
+        a.mute.push(victim.id);
+        AU.env("sine",150,0.5,0.12,38); AU.burst(0.3,0.16,900,90);
+        A.shake=Math.max(A.shake,7);
+        toast("◼ "+victim.nm+" IS OFF THE AIR","bad");
+        renderRack();
+      }
+    }
+  }
+
+  // THE CALLER — it does not touch your money. It rings, and every ring is dread.
+  // A fixed budget per visit so a short window is not a free pass and a long one is
+  // not a death sentence.
+  if(a.def.id==="call"){
+    a.ringIv-=dt;
+    if(a.ringIv<=0){
+      a.ringIv=Math.max(0.42,1.5-p*1.05);
+      a.rings++;
+      const budget=9*sabK(), pay=Math.min(budget-a.dreadPaid, budget/7);
+      if(pay>0){ S.dread=Math.min(100,S.dread+pay); a.dreadPaid+=pay; }
+      AU.ring(); A.shake=Math.max(A.shake,2.5+p*4);
+      if(a.rings===3)toast("EVERY LINE IS RINGING — ANSWER IT","bad");
+    }
+  }
+}
+
 function jumpscare(){
   const a=A.active; if(!a)return;
-  const def=a.def;
+  const def=a.def, hadMute=a.mute&&a.mute.length;
   A.active=null; A.glitch=0;
+  if(hadMute)renderRack();
   A.scare=1.5; A.scareDef=def; A.shake=26; A.flash=1;
   AU.scare(); AU.setStatic(0.22); AU.setDrone(0,42);
   AU.deadAir(false); AU.setHeart(150,0.30);
@@ -1148,6 +1235,10 @@ function jumpscare(){
   if(def.id==="niel"){
     lostSub=S.ups.halo?0:S.subs*0.28*half; S.subs-=lostSub;
     lostSig=S.sig*0.10*half; S.sig-=lostSig;
+  }else if(def.id==="card"){
+    // she already has the pile; taking a third of the bank on top would be a double
+    // charge for the same visit
+    lostSig=a.held+S.sig*0.10*half; S.sig-=S.sig*0.10*half;
   }else if(def.id==="dead"){
     lostSig=S.sig*0.55*half; S.sig-=lostSig;
   }else{
@@ -1360,8 +1451,18 @@ const ROOM={x:0,y:0,w:940,h:720};
 const WALL={x:120,y:82,w:700,h:486};             // back wall rect
 const CRT ={x:238,y:126,w:466,h:330};            // main monitor bezel
 const SCR ={x:CRT.x+22,y:CRT.y+20,w:CRT.w-44,h:CRT.h-52};
-const SIDE=[{x:132,y:150},{x:132,y:296},{x:712,y:150},{x:712,y:296}]; // 96x74 each
+const SIDE=[{x:132,y:150},{x:132,y:296}];   // security cams, left of the tube
 const SW=96,SH=74;
+// The right of the back wall is a window. Outside is a field, a treeline, and company.
+const WIN={x:716,y:112,w:100,h:332};   // clear of the CRT bezel (ends 704) and the wall props (470)
+const SNOW=[]; for(let i=0;i<110;i++)SNOW.push({x:Math.random(),y:Math.random(),
+  s:0.4+Math.random()*1.1, d:0.10+Math.random()*0.42, w:Math.random()*TAU});
+const TREES=[]; for(let i=0;i<26;i++)TREES.push({x:Math.random(),h:0.30+Math.random()*0.46,
+  w:0.030+Math.random()*0.055, z:Math.random()});
+TREES.sort((a,b)=>a.z-b.z);
+// what is standing in the field. z: 0 = treeline, 1 = pressed against the glass.
+// there is never a moment when the field is empty — one is already out there at sign-on
+const LURK={list:[{x:0.30,z:0.12,seed:0.5}],next:3.2,close:0,closeT:0};
 
 let tGlobal=0;
 
@@ -1642,7 +1743,7 @@ function drawAnom(g,def,t,prog){
     g.fillStyle="#03100b";
     g.fillRect(fx-6,fy-66*0.95,3,3); g.fillRect(fx+3,fy-66*0.95,3,3);
 
-    g.fillStyle="rgba(120,255,180,.8)"; g.font="9px 'Courier New',monospace"; g.textAlign="left";
+    g.fillStyle="rgba(120,255,180,.8)"; g.font="11px 'Courier New',monospace"; g.textAlign="left";
     g.fillText("REC  00:0"+Math.floor(loop)+";"+String(Math.floor((loop%1)*30)).padStart(2,"0"),8,16);
     g.fillStyle="rgba(255,60,40,.9)"; g.beginPath(); g.arc(FW-14,13,4,0,TAU); g.fill();
     if(loop<0.15){ g.fillStyle="rgba(255,255,255,"+(0.22+prog*0.28)+")"; g.fillRect(0,0,FW,FH); }
@@ -1903,10 +2004,134 @@ function drawWallProps(t){
   }
 }
 
+/* ---------- the window ----------------------------------------------------
+   A slot onto an open field somewhere very cold. Nothing out there ever moves
+   while you are looking at it. It is only ever in a different place afterwards. */
+function tickLurkers(dt){
+  const dread=S.dread/100, live=!!A.active;
+  const want=Math.max(1,1+Math.floor(dread*3)+(live?1:0));   // never fewer than one
+  LURK.next-=dt;
+  if(LURK.next<=0){
+    LURK.next=rr(2.6,6.4)-dread*1.6;
+    // they never move ON screen — the scene is restaged between glances
+    while(LURK.list.length>want)LURK.list.splice((Math.random()*LURK.list.length)|0,1);
+    while(LURK.list.length<want)LURK.list.push({x:Math.random(),z:Math.random()*0.35,seed:Math.random()});
+    for(const L of LURK.list){
+      if(Math.random()<0.55+dread*0.35){
+        L.x=clamp(L.x+rr(-0.34,0.34),0.04,0.96);
+        L.z=clamp(L.z+rr(-0.06,0.13+dread*0.22),0,0.82);  // mostly closer
+        L.seed=Math.random();
+      }
+    }
+    // and occasionally one is simply at the glass
+    if(LURK.closeT<=0 && Math.random()<0.05+dread*0.20+(live?0.10:0)){
+      LURK.closeT=rr(0.9,2.2); AU.env("sine",41,1.1,0.05,33);
+    }
+  }
+  if(LURK.closeT>0){ LURK.closeT-=dt; LURK.close=Math.min(1,LURK.close+dt*5); }
+  else LURK.close=Math.max(0,LURK.close-dt*1.6);
+}
+function drawWindow(t){
+  const g=X, W=WIN;
+  g.save();
+  g.beginPath(); g.rect(W.x,W.y,W.w,W.h); g.clip();
+
+  // sky: a cold overcast night with the moon somewhere behind it
+  // sky brightens toward the horizon so the treeline reads as a silhouette
+  const sky=g.createLinearGradient(0,W.y,0,W.y+W.h);
+  sky.addColorStop(0,"#0c1424"); sky.addColorStop(0.40,"#1d2a3c"); sky.addColorStop(0.58,"#39485c");
+  g.fillStyle=sky; g.fillRect(W.x,W.y,W.w,W.h);
+  const mg=g.createRadialGradient(W.x+W.w*0.66,W.y+W.h*0.15,4,W.x+W.w*0.66,W.y+W.h*0.15,100);
+  mg.addColorStop(0,"rgba(200,220,245,.34)"); mg.addColorStop(1,"rgba(200,220,245,0)");
+  g.fillStyle=mg; g.fillRect(W.x,W.y,W.w,W.h);
+
+  const hz=W.y+W.h*0.58;                     // horizon
+  // snowfield — the brightest thing out there, so anything on it is a silhouette
+  const fld=g.createLinearGradient(0,hz,0,W.y+W.h);
+  fld.addColorStop(0,"#4a5769"); fld.addColorStop(0.35,"#69788a"); fld.addColorStop(1,"#8a99a8");
+  g.fillStyle=fld; g.fillRect(W.x,hz,W.w,W.h);
+  // drift contours
+  g.strokeStyle="rgba(255,255,255,.05)"; g.lineWidth=1;
+  for(let i=1;i<6;i++){ const y=hz+(W.h*0.42)*(i/6);
+    g.beginPath(); g.moveTo(W.x,y);
+    for(let x=0;x<=W.w;x+=14)g.lineTo(W.x+x,y+Math.sin(x*0.09+i)*2.2); g.stroke(); }
+
+  // treeline — conifers, far ones hazier
+  for(const T of TREES){
+    const px=W.x+T.x*W.w, base=hz+T.z*6, h=W.h*T.h*(0.55+T.z*0.5), w=W.w*T.w*(0.6+T.z*0.7);
+    g.fillStyle="rgba("+(6+T.z*5)+","+(9+T.z*7)+","+(14+T.z*7)+","+(0.62+T.z*0.38)+")";
+    g.beginPath(); g.moveTo(px,base-h);
+    for(let k=0;k<4;k++){ const y=base-h+(h*(k+1))/4, ww=w*(k+1)/4;
+      g.lineTo(px+ww,y-h*0.05); g.lineTo(px+ww*0.55,y); }
+    g.lineTo(px,base);
+    for(let k=3;k>=0;k--){ const y=base-h+(h*(k+1))/4, ww=w*(k+1)/4;
+      g.lineTo(px-ww*0.55,y); g.lineTo(px-ww,y-h*0.05); }
+    g.closePath(); g.fill();
+  }
+
+  // the ones standing in the field
+  for(const L of LURK.list){
+    const z=L.z, px=W.x+L.x*W.w, base=hz+8+z*(W.h*0.40);
+    const h=16+z*82, alpha=0.62+z*0.38;
+    g.fillStyle="rgba(3,4,7,"+alpha+")";
+    g.beginPath(); g.ellipse(px,base-h,h*0.105,h*0.135,0,0,TAU); g.fill();   // head
+    g.fillRect(px-h*0.055,base-h*0.90,h*0.11,h*0.72);                        // trunk
+    g.fillRect(px-h*0.115,base-h*0.80,h*0.055,h*0.50);                       // arms, too long
+    g.fillRect(px+h*0.060,base-h*0.80,h*0.055,h*0.50);
+    if(z>0.42){                                                              // eyeshine, close up
+      g.fillStyle="rgba(215,232,240,"+((z-0.42)*1.3)+")";
+      g.fillRect(px-h*0.052,base-h*1.02,h*0.032,h*0.026);
+      g.fillRect(px+h*0.020,base-h*1.02,h*0.032,h*0.026);
+    }
+  }
+
+  // one at the glass
+  if(LURK.close>0.01){
+    const a=LURK.close;
+    g.fillStyle="rgba(3,5,7,"+(0.90*a)+")";
+    g.fillRect(W.x,W.y+W.h*0.10,W.w,W.h);
+    g.beginPath(); g.ellipse(W.x+W.w*0.5,W.y+W.h*0.30,W.w*0.42,W.h*0.20,0,0,TAU); g.fill();
+    g.fillStyle="rgba(228,240,246,"+(0.85*a)+")";
+    g.fillRect(W.x+W.w*0.34,W.y+W.h*0.27,7,5);
+    g.fillRect(W.x+W.w*0.56,W.y+W.h*0.27,7,5);
+    g.strokeStyle="rgba(210,228,236,"+(0.35*a)+")"; g.lineWidth=1.6;   // breath on the pane
+    g.beginPath(); g.ellipse(W.x+W.w*0.5,W.y+W.h*0.44,W.w*0.26,W.h*0.05,0,0,TAU); g.stroke();
+  }
+
+  // weather
+  for(const f of SNOW){
+    const y=(f.y+t*f.d*0.09)%1, x=(f.x+Math.sin(t*0.5+f.w)*0.03+1)%1;
+    g.fillStyle="rgba(226,238,248,"+(0.20+f.s*0.42)+")";
+    g.fillRect(W.x+x*W.w, W.y+y*W.h, f.s*1.5, f.s*1.5);
+  }
+  // glass: frost at the corners, room reflected faintly
+  const fr=g.createRadialGradient(W.x+W.w/2,W.y+W.h/2,W.w*0.32,W.x+W.w/2,W.y+W.h/2,W.w*1.15);
+  fr.addColorStop(0,"rgba(190,214,228,0)"); fr.addColorStop(1,"rgba(190,214,228,.20)");
+  g.fillStyle=fr; g.fillRect(W.x,W.y,W.w,W.h);
+  const rf=g.createLinearGradient(W.x,W.y,W.x+W.w,W.y+W.h);
+  rf.addColorStop(0,"rgba(180,220,200,.05)"); rf.addColorStop(0.5,"rgba(255,255,255,0)");
+  g.fillStyle=rf; g.fillRect(W.x,W.y,W.w,W.h);
+  g.restore();
+
+  // frame + mullion
+  g.strokeStyle="#0a0d0e"; g.lineWidth=7; g.strokeRect(W.x-3.5,W.y-3.5,W.w+7,W.h+7);
+  g.strokeStyle="#222c2e"; g.lineWidth=1; g.strokeRect(W.x-7,W.y-7,W.w+14,W.h+14);
+  g.fillStyle="#0d1113";
+  g.fillRect(W.x-1,W.y+W.h*0.5-3,W.w+2,6);
+  g.fillRect(W.x+W.w*0.5-3,W.y,6,W.h);
+  g.fillStyle="rgba(150,190,185,.6)"; g.font="10px 'Courier New',monospace"; g.textAlign="left";
+  g.fillText("EXT — FIELD",W.x,W.y+W.h+16);
+  // cold spills into the room
+  g.save(); g.globalCompositeOperation="lighter";
+  const cold=g.createRadialGradient(W.x+W.w/2,W.y+W.h/2,10,W.x+W.w/2,W.y+W.h/2,240);
+  cold.addColorStop(0,"rgba(120,160,200,.055)"); cold.addColorStop(1,"rgba(120,160,200,0)");
+  g.fillStyle=cold; g.fillRect(WALL.x,WALL.y,WALL.w,WALL.h); g.restore();
+}
+
 function drawSmallMonitors(t){
   const g=X;
   const feeds=["CAM 1 — HALLWAY","CAM 2 — MAST","CAM 3 — STUDIO B","CAM 4 — VAULT"];
-  for(let i=0;i<4;i++){
+  for(let i=0;i<SIDE.length;i++){
     const m=SIDE[i];
     g.fillStyle="#0b0e0f"; roundRect(g,m.x-5,m.y-5,SW+10,SH+16,4); g.fill();
     g.strokeStyle="#1d2628"; g.lineWidth=1; g.stroke();
@@ -1923,7 +2148,7 @@ function drawSmallMonitors(t){
     if(i===2){ g.strokeRect(m.x+14,m.y+30,SW-28,SH-42); g.beginPath(); g.moveTo(m.x+8,m.y+22); g.lineTo(m.x+SW-8,m.y+22); g.stroke(); }
     if(i===3){ for(let k=0;k<4;k++)g.strokeRect(m.x+8+k*20,m.y+14,14,SH-26); }
     // warning: something in the cams
-    if(A.warn>0 && (i===((t*3)|0)%4)){
+    if(A.warn>0 && (i===((t*3)|0)%SIDE.length)){
       const gy=m.y+SH-6;
       bodySil(g,m.x+SW/2,gy,0.55,"rgba(0,0,0,.94)");
       g.fillStyle="rgba(255,255,255,.75)";
@@ -1933,9 +2158,9 @@ function drawSmallMonitors(t){
     g.drawImage(noiseTiles[(t*20+i*3|0)%8],m.x,m.y,SW,SH); g.globalAlpha=1;
     g.fillStyle="rgba(0,0,0,.3)"; for(let y=0;y<SH;y+=2)g.fillRect(m.x,m.y+y,SW,1);
     g.restore();
-    g.fillStyle=warnHot?"rgba(255,120,110,.85)":"rgba(120,160,155,.55)";
-    g.font="7px 'Courier New',monospace"; g.textAlign="left";
-    g.fillText(feeds[i],m.x,m.y+SH+9);
+    g.fillStyle=warnHot?"rgba(255,140,130,.95)":"rgba(150,190,185,.75)";
+    g.font="10px 'Courier New',monospace"; g.textAlign="left";
+    g.fillText(feeds[i],m.x,m.y+SH+11);
   }
 }
 
@@ -2036,7 +2261,7 @@ function drawMainCRT(t){
     g.fillStyle="rgba(109,255,154,.9)"; g.font="bold 9px 'Courier New',monospace"; g.textAlign="left";
     g.fillText("SECOND CAMERA READS ▸ "+cc.nm+"  [KEY "+cc.key+"]",CRT.x+24,CRT.y+CRT.h-16);
   }else{
-    g.fillStyle="rgba(180,220,215,.35)"; g.font="9px 'Courier New',monospace"; g.textAlign="left";
+    g.fillStyle="rgba(180,220,215,.35)"; g.font="11px 'Courier New',monospace"; g.textAlign="left";
     g.fillText("MERIDIAN CATHODE  ·  MODEL 7",CRT.x+24,CRT.y+CRT.h-16);
   }
   // power lamp
@@ -2131,6 +2356,7 @@ function render(t){
   if(A.shake>0.2){ g.translate(rr(-A.shake,A.shake),rr(-A.shake,A.shake)); }
   g.beginPath(); g.rect(0,0,ROOM.w,ROOM.h); g.clip();
   drawRoom(t);
+  drawWindow(t);
   drawSmallMonitors(t);
   drawMainCRT(t);
   drawDesk(t);
@@ -2175,8 +2401,9 @@ const keyEls={};
   const box=$("#keys");
   COUNTERS.forEach(c=>{
     const b=document.createElement("button"); b.className="key";
-    b.innerHTML='<span class="kn">'+c.nm+'</span><span class="kk">KEY '+c.key+'</span>';
+    b.innerHTML='<span class="kn">'+c.nm+'</span><span class="kk" data-k="'+c.key+'">KEY '+c.key+'</span>';
     b.onclick=()=>{ AU.init();AU.resume(); pressCounter(c.id); };
+    b.title=c.ds;
     box.appendChild(b); keyEls[c.id]=b;
   });
 })();
@@ -2200,14 +2427,15 @@ function renderRack(){
     PRODUCERS.forEach((p,i)=>{
       const owned=S.prod[p.id]||0;
       const unlocked = i===0 || (S.prod[PRODUCERS[i-1].id]||0)>0 || S.sig>=p.cost*0.25;
-      // always show one locked tier ahead so the ladder is visible
-      const teased = !unlocked && (i===0 || (S.prod[PRODUCERS[i-1].id]||0)>0 ||
-        (i>0 && (S.prod[PRODUCERS[i-1].id]||0)===0 && S.sig>=PRODUCERS[i-1].cost*0.25));
-      if(!unlocked&&!teased)return;
+      // show the WHOLE ladder, always. Hiding the tiers you can't afford yet hid most of
+      // the game — there was nothing visible to be working toward.
       if(!unlocked){
-        const el=document.createElement("div"); el.className="item locked"; el.dataset.locked="1";
+        const el=document.createElement("div"); el.className="item locked";
+        el.dataset.locked="1"; el.dataset.pid=p.id;
+        const pct=Math.min(99,Math.floor(S.sig/p.cost*100));
         el.innerHTML='<div class="row1"><span class="nm">'+p.nm+'</span><span class="ct">'+fmt(p.cost)+'</span></div>'+
-          '<div class="ds">Not yet within reach.</div>';
+          '<div class="ds">'+p.ds+'</div>'+
+          '<div class="st"><span>+'+fmt(p.sig)+' sig/s each</span><span>'+pct+'%</span></div>';
         body.appendChild(el); return;
       }
       const n = buyMode==="max" ? Math.max(1,maxAfford(p)) : buyMode;
@@ -2215,8 +2443,10 @@ function renderRack(){
       const el=document.createElement("div");
       el.className="item"+(S.sig>=c?" afford":"");
       el.dataset.pid=p.id;
+      if(!prodLive(p.id)){ el.style.opacity=".38"; el.style.filter="grayscale(1)"; }
       el.innerHTML=
-        '<div class="row1"><span class="nm">'+p.nm+'</span><span class="ct">'+fmt(c)+'</span></div>'+
+        '<div class="row1"><span class="nm">'+p.nm+(prodLive(p.id)?"":" <span style=\"color:#ff6b60\">◼ OFF AIR</span>")+
+        '</span><span class="ct">'+fmt(c)+'</span></div>'+
         '<div class="ds">'+p.ds+'</div>'+
         '<div class="st"><span>+'+fmt(p.sig*n*sigMult())+' sig/s</span><span>+'+fmt(p.reach*n)+' reach</span></div>'+
         '<div class="qty">'+owned+'</div>';
@@ -2270,10 +2500,14 @@ function renderRack(){
     const hd3=document.createElement("div"); hd3.className="hd"; hd3.textContent="TRANSMITTER SETTINGS";
     body.appendChild(hd3);
     const w=document.createElement("div"); w.className="note";
-    w.innerHTML='<label style="display:flex;gap:8px;align-items:center;cursor:pointer;padding:4px 0">'+
-      '<input type="checkbox" id="cbFlash"'+(S.flash?" checked":"")+'> HARSH FLASHING / RGB TEARING</label>'+
-      '<label style="display:block;padding:4px 0">VOLUME <input type="range" id="rgVol" min="0" max="1" step="0.05" value="'+S.sfx+'" style="width:100%"></label>';
+    w.innerHTML='<label style="display:block;padding:6px 0">TEXT SIZE &nbsp;<b id="uiVal" style="color:var(--amber)">'+
+      Math.round(S.ui*100)+'%</b><input type="range" id="rgUi" min="0.85" max="1.8" step="0.05" value="'+S.ui+'" style="width:100%"></label>'+
+      '<label style="display:block;padding:6px 0">VOLUME <input type="range" id="rgVol" min="0" max="1" step="0.05" value="'+S.sfx+'" style="width:100%"></label>'+
+      '<label style="display:flex;gap:8px;align-items:center;cursor:pointer;padding:6px 0">'+
+      '<input type="checkbox" id="cbFlash"'+(S.flash?" checked":"")+'> HARSH FLASHING / RGB TEARING</label>';
     body.appendChild(w);
+    $("#rgUi").oninput=e=>{ S.ui=+e.target.value; applyUi(); $("#uiVal").textContent=Math.round(S.ui*100)+"%"; };
+    $("#rgUi").onchange=save;
     $("#cbFlash").onchange=e=>{S.flash=e.target.checked;save();};
     $("#rgVol").oninput=e=>{S.sfx=+e.target.value;AU.setVol(S.sfx);};
     $("#rgVol").onchange=save;
@@ -2412,7 +2646,11 @@ function step(now){
   if(running&&!adRun&&!A.lost){
     // economy
     const sr=sigRate(), ur=subRate();
-    S.sig+=sr*dt;
+    // THE TEST CARD GIRL: your income goes into her lap instead of the bank. Nothing
+    // is destroyed — the bank never falls — it just stops arriving, which you see
+    // within one second because #rSig simply stops climbing.
+    if(sabOn("card")){ A.active.held+=sr*dt*sabK(); S.sig+=sr*dt*(1-sabK()); }
+    else S.sig+=sr*dt;
     const dsub=ur*dt; S.subs+=dsub; S.lifetimeSubs+=dsub;
     S.airtime+=dt;
 
@@ -2450,6 +2688,7 @@ function step(now){
       const p=A.active.t/A.active.window;
       AU.setStatic(A.active.def.id==="dead"?0.005:0.08+p*0.22);
       AU.setHeart(54+p*p*118, 0.10+p*0.34);   // 54 -> 172bpm; p*p back-loads the panic
+      sabotageTick(dt,p);
       if(A.active.t>=A.active.window)jumpscare();
     } else if(A.warn>0){
       A.warn-=dt; if(A.warn<=0)manifest();
@@ -2462,6 +2701,7 @@ function step(now){
     if(S.dread>=100&&!A.active&&!A.lost)signalLost();
   }
 
+  tickLurkers(dt);
   // the room keeps breathing behind modals, the manual and the ad break
   AU.tick(dt);
   AU.setDread(S.dread/100);
@@ -2497,11 +2737,18 @@ function step(now){
 }
 function syncUI(){
   $("#rSig").textContent=fmt(S.sig);
-  $("#rSigRate").textContent="+"+fmt(sigRate())+" /s";
   $("#rSub").textContent=fmt(S.subs);
   $("#rSubRate").textContent="+"+fmt(subRate())+" /s";
-  $("#rRp").textContent=fmt(S.rp);
-  $("#rMult").textContent="×"+(sigMult()).toFixed(2)+(S.sponsorEnd>0?" ◆":"");
+  // make the theft legible, not merely numerically true
+  const rt=$("#rSigRate");
+  if(sabOn("card")&&A.active.held>0){
+    rt.textContent="▸ SHE HAS "+fmt(A.active.held); rt.style.color="#ff9ec4";
+  }else if(A.active&&A.active.mute&&A.active.mute.length){
+    rt.textContent="▼"+fmt(sigRate())+"/s  "+A.active.mute.length+" OFF AIR"; rt.style.color="#ff8b82";
+  }else{
+    rt.textContent="+"+fmt(sigRate())+"/s  ×"+sigMult().toFixed(2)+(S.sponsorEnd>0?" ◆":"");
+    rt.style.color="";
+  }
   const sg=segOf();
   $("#rClock").textContent=shiftClock();
   $("#rClock").style.color=S.stalled?"var(--red)":"";
@@ -2518,21 +2765,30 @@ function syncUI(){
   else if(S.sponsorCd>0){ sb.disabled=true; sb.classList.remove("ready"); ss.textContent="COOL "+Math.ceil(S.sponsorCd)+"s"; }
   else { sb.disabled=false; sb.classList.add("ready"); ss.textContent="×3 · 60s"; }
 
-  // hot keys during an intrusion
+  // The deck used to be eight unlabelled verbs you had to memorise. Once you have
+  // catalogued a thing, its key says what it kills — discovery is preserved, recall isn't
+  // a memory test. During an intrusion the keys go hot.
   const a=A.active;
-  COUNTERS.forEach(c=>{ const el=keyEls[c.id];
-    el.classList.toggle("hot",!!a);
+  COUNTERS.forEach(c=>{
+    const el=keyEls[c.id]; el.classList.toggle("hot",!!a);
+    const sub=el.querySelector(".kk");
+    const known=ANOM.filter(x=>x.counter===c.id&&S.seen[x.id]);
+    sub.textContent=known.length ? known.map(x=>x.nm.replace(/^THE |^MR\. /,"")).join(" / ")
+                                 : "KEY "+c.key;
+    sub.style.color=known.length?"#7fa6a2":"";
   });
 
   // cheap affordability refresh without full rebuild
   if(S.tab==="tx"){
     let stale=false;
-    PRODUCERS.forEach(p=>{
+    PRODUCERS.forEach((p,i)=>{
       const el=$('#rackBody .item[data-pid="'+p.id+'"]');
-      if(!el){
-        // a tier just became reachable — full rebuild on the next pass
-        const unlocked=PRODUCERS.indexOf(p)===0||(S.prod[PRODUCERS[PRODUCERS.indexOf(p)-1].id]||0)>0||S.sig>=p.cost*0.25;
-        if(unlocked)stale=true;
+      if(!el){ stale=true; return; }
+      const unlocked=i===0||(S.prod[PRODUCERS[i-1].id]||0)>0||S.sig>=p.cost*0.25;
+      if(el.dataset.locked){
+        if(unlocked){ stale=true; return; }   // it just came within reach — rebuild
+        const sp=el.querySelectorAll(".st span");
+        if(sp[1])sp[1].textContent=Math.min(99,Math.floor(S.sig/p.cost*100))+"%";
         return;
       }
       const n=buyMode==="max"?Math.max(1,maxAfford(p)):buyMode;
@@ -2562,11 +2818,12 @@ function syncUI(){
   const away=(Date.now()-(S.lastSave||Date.now()))/1000;
   if(away<60)return;
   const cap=Math.min(away,4*3600);
-  const g=sigRate()*cap*0.35;
+  const g=sigRateRaw()*cap*0.35;
   if(g>0){ S.sig+=g; setTimeout(()=>toast("TAPE VAULT: +"+fmt(g)+" SIG WHILE YOU WERE AWAY","gold"),1200); }
 })();
 
 /* --- fit the cabinet --- */
+function applyUi(){ document.documentElement.style.setProperty("--ui",S.ui||1); }
 function fit(){
   const s=Math.min(innerWidth/1280,innerHeight/720);
   // centre explicitly — see the #cab comment for why alignment properties can't do this
@@ -2577,7 +2834,7 @@ function fit(){
   const portrait=innerHeight>innerWidth, tight=Math.min(innerWidth,innerHeight)<560;
   $("#rot").style.display=(portrait&&tight)?"grid":"none";
 }
-addEventListener("resize",fit); fit();
+addEventListener("resize",fit); applyUi(); fit();
 
 // the .on class is hard-coded onto TRANSMIT in the markup; move it to the restored tab
 $$(".tab").forEach(t=>t.classList.toggle("on",t.dataset.tab===S.tab));

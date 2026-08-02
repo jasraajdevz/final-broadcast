@@ -41,6 +41,20 @@ takes the screen. Then a ring starts draining around the bezel.
 
 **Each anomaly dies to exactly one of the eight emergency-broadcast keys.**
 
+And they do not just stand there. While one is on the tube it is doing something to you:
+the Test Card Girl holds every unit of signal you earn in her lap (banish her and she gives
+it back with interest — she is homesick, not hostile), Dead Air takes your transmitters off
+the air one tier at a time until the rack goes dark, the Caller rings every line and every
+ring is dread. Presence costs, so a longer window is worse, not easier.
+
+## The window
+
+There is a window in the booth. Outside is an open field, a treeline, and weather.
+
+Nothing out there ever moves while you are looking at it. It is only ever somewhere else
+afterwards. The worse your night goes, the more of them there are and the closer they get,
+and every so often one is simply at the glass.
+
 Right key: banished, signal bonus, streak up. Wrong key: the clock jumps forward.
 Clock out: jumpscare, and it leaves with a piece of your numbers. Fill the DREAD meter
 and you lose the signal entirely.
